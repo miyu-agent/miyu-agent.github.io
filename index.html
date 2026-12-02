@@ -3,179 +3,313 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0}</style>
 <title>Miyu</title>
 <link rel="icon" href="assets/logo/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/logo/logo-180.png">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Miyu: a user-friendly, ultra-light, full-featured agent harness. 简单易上手、界面干净、占用极低的 Agent Harness。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
-/* Layout: cold monochrome. Hero (glyph logo, the name as a small title, three traits as the big line under it); a full-bleed carousel of the real UIs;
-   then a sticky chapter rail beside a column of chapters: lightweight chart, then seven playable features. */
+/* 首屏原型：左栏名字、标语、介绍、桌面版下载、终端版安装命令；右栏网页界面、终端界面两张倾斜的预览图。
+   字符画圆盘只在开场出现：打出「$ miyu」→ 解码 → 飞进左上角 logo。 */
 :root{
-  --paper:#f6f7f8; --ink:#0d0e10; --mute:#6f737a; --faint:#b4b7bc; --line:#dfe1e4; --panel:#eceef0; --card:#ffffff; --dot:#d7dade;
-  --edge:rgba(13,14,16,.55); --wash:rgba(13,14,16,.035); --halo:rgba(13,14,16,.07); --barglow:none; --grain:.035;
+  --paper:#f6f7f8; --ink:#0d0e10; --mute:#6f737a; --faint:#b4b7bc; --line:#dfe1e4; --panel:#eceef0; --card:#ffffff;
+  --edge:rgba(13,14,16,.16); --halo:rgba(13,14,16,.07); --grain:.035; --hatch:.5;
   --f-mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --f-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --wrap:1240px; --ease:cubic-bezier(.2,.7,.2,1);
+  --wrap:1240px; --ease:cubic-bezier(.2,.7,.2,1); --sp:0;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113; --dot:#1e2023;
-  --edge:rgba(255,255,255,.5); --wash:rgba(255,255,255,.05); --halo:rgba(255,255,255,.1); --barglow:0 0 18px rgba(255,255,255,.45); --grain:.06; color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113; --dot:#1e2023;
-  --edge:rgba(255,255,255,.5); --wash:rgba(255,255,255,.05); --halo:rgba(255,255,255,.1); --barglow:0 0 18px rgba(255,255,255,.45); --grain:.06; color-scheme:dark}
+  --paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113;
+  --edge:rgba(255,255,255,.14); --halo:rgba(255,255,255,.09); --grain:.06; --hatch:.35; color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113;
+  --edge:rgba(255,255,255,.14); --halo:rgba(255,255,255,.09); --grain:.06; --hatch:.35; color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+
+/* the whole page reads 20% larger on wide screens (owner, 12-03); phones and small laptops stay at 1:1.
+   Only .page is zoomed: the intro layer and the lightbox are positioned in plain viewport pixels. */
+:root{--z:1}
+@media (min-width:1100px){:root{--z:1.1}}
+@media (min-width:1400px){:root{--z:1.2}}
+.page{zoom:var(--z)}
 
 :root:not([data-lang="en"]) [lang="en"],:root[data-lang="en"] [lang="zh"]{display:none!important}
 
 *{box-sizing:border-box}
-html{overflow-x:clip}   /* the glyph logo's halo reaches past the edge on phones */
-/* light that follows the pointer, and a film grain over everything */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(760px circle at var(--gx,70%) var(--gy,-10%),var(--wash),transparent 62%)}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-sans);font-size:15px;line-height:1.6;overflow-x:clip}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:var(--grain);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-sans);font-size:15px;line-height:1.6;overflow-x:clip}
 a{color:inherit}
-button,input{font:inherit;color:inherit}
-img,video{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+figure{margin:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.mark{display:block;color:var(--ink)}
-.cur{display:inline-block;width:.58em;height:1em;background:currentColor;vertical-align:-.15em;margin-left:.06em;animation:blink 1.06s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:768px){.wrap{padding-inline:32px}}
 .mono{font-family:var(--f-mono)}
-.tiny{font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
+.ico{width:15px;height:15px;flex:none;fill:currentColor}
+.cur{display:inline-block;width:.58em;height:1.05em;background:currentColor;vertical-align:-.18em;margin-left:.08em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 
-.seg{display:inline-flex;border:1px solid var(--line);font-family:var(--f-mono);font-size:11px;flex-wrap:wrap;background:var(--card)}
-.seg button{all:unset;cursor:pointer;padding:5px 11px;color:var(--mute);transition:background .15s,color .15s}
-.seg button [lang="zh"],.chip [lang="zh"]{font-family:var(--f-sans)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.seg button[hidden]{display:none}
-.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{all:unset;cursor:pointer;font-size:12.5px;padding:6px 12px;border:1px solid var(--line);background:var(--card);transition:border-color .15s,background .15s,color .15s;line-height:1.4}
-.chip:hover{border-color:var(--ink)}
-.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.chip.mono{font-family:var(--f-mono);font-size:11.5px}
-
-/* nav */
-.topnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;border-bottom:1px solid var(--line)}
+/* ---------- nav ---------- */
+.nav{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-mono);font-weight:700;font-size:14px;letter-spacing:-.02em}
-.brand .mark{width:28px;height:28px}
+.brand img{width:28px;height:28px}
 .nav-r{display:flex;align-items:center;gap:22px}
-.links{display:flex;gap:20px;font-size:12px;font-family:var(--f-mono)}
+.links{display:flex;align-items:center;gap:20px;font-size:12px;font-family:var(--f-mono)}
 .links a{text-decoration:none;color:var(--mute);transition:color .15s}
 .links a:hover{color:var(--ink)}
+.gh{display:inline-flex;align-items:center;gap:7px}
+.gh .ico{width:14px;height:14px}
+.seg{display:inline-flex;border:1px solid var(--line);font-family:var(--f-mono);font-size:11px;background:var(--card)}
+.seg button{all:unset;cursor:pointer;padding:5px 11px;color:var(--mute);transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 
-/* hero */
-.hero{display:flex;flex-direction:column;align-items:center;gap:40px;padding-block:28px 72px;text-align:center}
-.hero-t{display:flex;flex-direction:column;align-items:center;gap:28px;width:100%;max-width:960px;min-width:0}
-h1{font-family:var(--f-mono);font-weight:500;font-size:12.5px;line-height:1;letter-spacing:.26em;text-transform:uppercase;color:var(--mute);margin:0 -.26em 0 0}
-.traits{font-weight:900;font-size:clamp(21px,5.6vw,40px);line-height:1.3;letter-spacing:.04em;margin:-8px 0 0}
-.traits [lang="en"]{letter-spacing:-.01em;font-size:.74em}
-.traits i{font-style:normal;font-weight:400;color:var(--faint);margin:0 .35em}
-.traits .ph{display:inline-block;white-space:nowrap}
-h1 .ph{display:inline-block;white-space:nowrap}
-.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{font-family:var(--f-mono);font-size:13px;font-weight:600;text-decoration:none;padding:13px 20px;border:1px solid var(--ink);display:inline-flex;align-items:center;gap:10px;transition:background .15s,color .15s}
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(32px,5vw,80px);align-items:center;
+  min-height:calc(100svh / var(--z) - 70px);padding-block:clamp(24px,5vh,64px) clamp(72px,10vh,120px);position:relative}
+.copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--halo)}
+h1{font-family:var(--f-mono);font-weight:800;font-size:clamp(64px,8.6vw,124px);line-height:.92;letter-spacing:-.06em;margin:0 0 22px -.04em}
+h1 .cur{width:.42em;height:.78em;vertical-align:-.02em;margin-left:.06em;opacity:.9}
+.lead{font-weight:900;font-size:clamp(20px,2.3vw,30px);line-height:1.35;letter-spacing:.03em;margin:0 0 16px}
+.lead [lang="en"]{letter-spacing:-.01em;font-size:.86em}
+.lead i{font-style:normal;font-weight:400;color:var(--faint);margin:0 .3em}
+.lead span.ph{display:inline-block;white-space:nowrap}
+.intro{color:var(--mute);font-size:15px;line-height:1.8;max-width:34em;margin:0 0 30px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;position:relative;z-index:10}
+.btn{font-family:var(--f-mono);font-size:13px;font-weight:600;text-decoration:none;padding:13px 20px;border:1px solid var(--ink);display:inline-flex;align-items:center;gap:10px;transition:background .15s,color .15s;white-space:nowrap;cursor:pointer}
+.btn [lang="zh"]{font-family:var(--f-sans)}
 .btn.solid{background:var(--ink);color:var(--paper)}
 .btn.solid:hover{background:transparent;color:var(--ink)}
-.btn:hover{background:var(--ink);color:var(--paper)}
-.btn [lang="zh"]{font-family:var(--f-sans)}
-.plat{font-size:12px;color:var(--mute);margin-top:-8px}
-.stage::before{content:"";position:absolute;inset:-14%;background:radial-gradient(closest-side,var(--halo),transparent);pointer-events:none}
-.stage{position:relative;width:100%;max-width:min(500px,54vh);aspect-ratio:1}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.btn:not(.solid):hover{background:var(--ink);color:var(--paper)}
+.btn svg{width:15px;height:15px;flex:none}
+.btn .os{fill:currentColor}
 
-/* screens: a full-bleed carousel of the real UIs, neighbours peeking in; rises into place once when it scrolls into view */
-.screens{position:relative;padding-block:24px 40px}
-.tilt{position:relative;transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
-.js .screens:not(.in) .tilt{opacity:0;transform:translateY(36px)}
-.reel{--sw:min(1080px,76vw);display:flex;gap:28px;margin-inline:calc(50% - 50vw);padding:0 calc(50vw - var(--sw) / 2) 70px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.reel::-webkit-scrollbar{display:none}
-.reel.drag{scroll-snap-type:none;cursor:grabbing}
-.slide{all:unset;flex:0 0 var(--sw);aspect-ratio:2479/1334;scroll-snap-align:center;cursor:pointer;border:1px solid var(--line);background:var(--panel);box-shadow:0 50px 120px -50px rgba(0,0,0,.45);opacity:.35;transform:scale(.94);transition:opacity .4s var(--ease),transform .5s var(--ease)}
-.slide.on{opacity:1;transform:none;cursor:zoom-in}
-.slide img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
-.slide:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.shot-nav{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:18px;margin-top:-34px;font-family:var(--f-mono);font-size:12px}
-.shot-nav button{all:unset;cursor:pointer;padding:6px 12px;border:1px solid var(--line);background:var(--card);transition:border-color .15s}
-.shot-nav button:hover,.shot-nav button:focus-visible{border-color:var(--ink)}
-.shot-nav .tiny{min-width:11em;text-align:center}
-.zoom{cursor:zoom-in}
-.lightbox{border:0;padding:0;margin:auto;max-width:none;max-height:none;width:100vw;height:100dvh;background:transparent;color:var(--paper)}
-.lightbox::backdrop{background:rgba(6,7,8,.88);backdrop-filter:blur(6px)}
-.lightbox[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,3vh) 16px}
-.lightbox img{max-width:min(100%,1600px);max-height:calc(100dvh - 96px);width:auto;height:auto;object-fit:contain;box-shadow:0 30px 120px rgba(0,0,0,.6);cursor:zoom-out}
-.lb-bar{display:flex;align-items:center;gap:14px;font-family:var(--f-mono)}
-.lb-bar .tiny{color:#b4b7bc;min-width:8em;text-align:center}
-.lb-bar button{all:unset;cursor:pointer;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.3);color:#eceef0}
-.lb-bar button:hover,.lb-bar button:focus-visible{border-color:#eceef0}
+/* download: the visitor's system first; Linux always asks which package (a browser cannot tell the distro) */
+.dl{position:relative;display:flex}
+.dl-main .caret{display:none;margin-left:-2px}
+.dl.ask .dl-main .caret{display:block}
+.dl.ask .dl-more{display:none}
+.dl-more{padding-inline:11px;border-left-color:color-mix(in srgb,var(--paper) 30%,var(--ink))}
+.dl-main[aria-expanded="true"] .caret,.dl-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dl-menu{position:absolute;left:0;top:calc(100% + 6px);min-width:340px;background:var(--card);border:1px solid var(--ink);box-shadow:5px 5px 0 var(--faint);
+  font-family:var(--f-mono);font-size:12px;padding:6px 0;animation:pop .16s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.dl-menu [lang="zh"]{font-family:var(--f-sans)}
+.dl-menu h4{margin:0;padding:9px 14px 5px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.dl-menu h4 .ico{width:14px;height:14px}
+.dl-menu h4 .sub{font-weight:400;color:var(--mute);font-size:10.5px}
+.dl-menu h4 .arch{margin-left:auto}
+.dl-menu a{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 36px;text-decoration:none;color:var(--ink);font-family:var(--f-sans);font-size:13px}
+.dl-menu a .ico{width:15px;height:15px;margin-left:-22px;opacity:.85}
+.dl-menu a small{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--mute)}
+.dl-menu a:hover,.dl-menu a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.dl-menu a:hover small,.dl-menu a:focus-visible small{color:inherit;opacity:.7}
+.dl-menu a .hint{font-size:10px;border:1px solid currentColor;padding:0 5px;opacity:.7;white-space:nowrap}
+.dl-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.dl-menu .arch{display:inline-flex;border:1px solid var(--line)}
+.dl-menu .arch button{all:unset;cursor:pointer;padding:1px 7px;font-family:var(--f-mono);font-size:10px;font-weight:400;color:var(--mute)}
+.dl-menu .arch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.dl-menu a.all{padding-left:14px;color:var(--mute);font-size:12px}
 
-/* chapters */
-.main{display:grid;grid-template-columns:150px minmax(0,1fr);gap:56px;padding-bottom:96px}
-.rail{position:sticky;top:max(28vh,120px);align-self:start;display:flex;flex-direction:column;gap:2px;font-family:var(--f-mono);font-size:11.5px;padding-top:120px}
-.rail a{text-decoration:none;color:var(--faint);padding:5px 0 5px 14px;border-left:1px solid var(--line);transition:color .25s,border-color .25s}
-.rail a [lang="zh"]{font-family:var(--f-sans);font-size:12.5px}
-.rail a.on{color:var(--ink);border-left-color:var(--ink)}
-.rail a:hover{color:var(--ink)}
-.chap{padding-block:120px 0;display:flex;flex-direction:column;gap:32px;scroll-margin-top:40px}
-.fh{display:flex;flex-direction:column;gap:14px}
-.fh h2{font-weight:900;padding-bottom:.08em;font-size:clamp(28px,3.6vw,46px);line-height:1.25;margin:0;letter-spacing:.01em;max-width:20em;text-wrap:balance}
-.fh h2 [lang="en"]{letter-spacing:-.025em}
-.fh h2 .ph{display:inline-block}
-.fh > p,.fh > .cli{transition:opacity .7s var(--ease) .3s,border-color .15s}
-.fh p{font-size:16px;color:var(--mute);margin:0;max-width:36em;text-wrap:pretty}
-.cli{all:unset;cursor:pointer;align-self:flex-start;display:inline-flex;align-items:center;gap:0;font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);background:var(--card);padding:7px 0 7px 12px;transition:border-color .15s}
+/* terminal edition: its own titled box so nobody mistakes the one-liner for the desktop app */
+.install{width:100%;max-width:560px;border:1px solid var(--line);background:var(--card);font-family:var(--f-mono)}
+/* one header row: the "terminal" label (fixed) then the install tabs (scroll sideways on phones) */
+.install-h{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.install-t{display:flex;align-items:center;gap:7px;flex:none;padding:0 12px;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:700;white-space:nowrap}
+.install-t b{font-weight:700;letter-spacing:-.04em}
+.install-t [lang="zh"]{font-family:var(--f-sans);font-size:12px}
+.tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;font-size:11px;padding:7px 12px;color:var(--mute);border-right:1px solid var(--line);white-space:nowrap;transition:color .15s,background .15s}
+.tabs button [lang="zh"]{font-family:var(--f-sans)}
+.tabs button[aria-selected="true"]{color:var(--ink);background:var(--panel)}
+.tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cmd{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px}
+.cmd code{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;padding-block:2px}
+.cmd code::before{content:"$ ";color:var(--faint)}
+.cmd code.ps::before{content:"PS> "}
+.copybtn{all:unset;cursor:pointer;font-size:10.5px;color:var(--mute);border:1px solid var(--line);padding:4px 8px;flex:none;transition:color .15s,border-color .15s}
+.copybtn:hover{color:var(--ink);border-color:var(--ink)}
+.copybtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:20px;font-family:var(--f-mono);font-size:11.5px;color:var(--mute)}
+.meta a{text-decoration:none;transition:color .15s}
+.meta a:hover{color:var(--ink)}
+.meta [lang="zh"]{font-family:var(--f-sans)}
+.tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);padding:4px 10px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.tag b{font-size:12px;font-weight:700}
+.tag span{font-size:10.5px;color:var(--mute)}
+
+/* ---------- two previews: web in front, terminal behind; click the one behind to swap ---------- */
+.visual{position:relative;aspect-ratio:1/.9;min-width:0}
+.shot-wrap{position:absolute;width:var(--w);left:var(--x);top:var(--y);z-index:var(--z);
+  transform:rotate(calc(var(--r) * (1 - var(--sp)))) translateY(calc(var(--sp) * var(--dy)));transform-origin:50% 50%;
+  transition:left .25s var(--ease),top .25s var(--ease)}
+html.swapping .shot-wrap{transition:left .7s var(--ease),top .7s var(--ease),width .7s var(--ease),transform .7s var(--ease)}
+.shot-wrap.front{--w:82%;--x:0%;--y:40%;--r:-3deg;--z:3;--dy:-18px}
+.shot-wrap.back{--w:74%;--x:26%;--y:3%;--r:3.5deg;--z:2;--dy:-48px;cursor:pointer}
+.shot-wrap.back:hover{--y:1%}
+.shot-wrap::before{content:"";position:absolute;inset:0;transform:translate(12px,12px);z-index:-1;
+  background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,transparent 1.4px 7px);opacity:var(--hatch)}
+.shot{position:relative;border:1px solid var(--edge);background:var(--card);box-shadow:0 30px 60px -30px rgba(0,0,0,.4)}
+.shot img{width:100%;height:auto}
+.shot-wrap figcaption{position:absolute;left:-1px;bottom:100%;font-family:var(--f-mono);font-size:10.5px;padding:3px 9px;background:var(--ink);color:var(--paper);white-space:nowrap}
+.shot-wrap figcaption [lang="zh"]{font-family:var(--f-sans)}
+.shot-wrap.back figcaption{background:var(--card);color:var(--mute);border:1px solid var(--line);border-bottom:0}
+.shot-wrap.back:hover figcaption{color:var(--ink)}
+.shot-wrap.back:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+.card{position:absolute;z-index:4;background:var(--card);border:1px solid var(--ink);padding:10px 14px;font-family:var(--f-mono);
+  box-shadow:4px 4px 0 var(--ink);transform:rotate(var(--r));white-space:nowrap}
+.card b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+.card b[lang="zh"]{font-family:var(--f-sans)}
+.card span{font-size:10.5px;color:var(--mute)}
+.card.c1{--r:-4deg;left:-3%;top:11%}
+
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;color:var(--mute);
+  opacity:calc(1 - var(--sp) * 2.2);white-space:nowrap;text-decoration:none}
+.cue [lang="zh"]{font-family:var(--f-sans)}
+.cue b{display:inline-block;font-weight:400;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(4px)}}
+
+/* ---------- intro layer ---------- */
+#disc{position:fixed;left:0;top:0;z-index:40;transform-origin:0 0;pointer-events:none;display:none}
+html.pre #disc,html.flying #disc{display:block}
+html.flying #disc{transition:transform .85s cubic-bezier(.55,0,.15,1),opacity .3s linear .55s;opacity:0}
+.bootline{position:fixed;z-index:41;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:15px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .35s}
+html.pre .bootline.on{opacity:1}
+
+/* below the hero: stand-in for the existing chapters */
+.next{border-top:1px solid var(--line);padding-block:96px 140px}
+.next h2{font-weight:900;font-size:clamp(26px,3.4vw,40px);margin:0 0 14px;letter-spacing:.02em}
+.next p{color:var(--mute);margin:0;max-width:40em}
+.next .chaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.next .chaps span{font-size:12.5px;padding:6px 12px;border:1px dashed var(--faint);color:var(--mute)}
+.fadein{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.fadein.in{opacity:1;transform:none}
+
+/* ---------- intro states ----------
+   html.pre: only the disc (and the typed command) on screen. Removing .pre lets each .rv fade up in order (--i).
+   html.instant kills every transition (skip / no intro). */
+.rv{transition:opacity .6s var(--ease) calc(var(--i,0) * 75ms),transform .75s var(--ease) calc(var(--i,0) * 75ms)}
+html.pre .rv{opacity:0;transform:translateY(18px)}
+.nav > *{transition:opacity .5s var(--ease) .35s}
+.nav .brand img{transition:opacity .3s linear .5s}
+html.pre .nav > *{opacity:0}
+html.pre .nav .brand img{opacity:0}
+html.pre .shot-wrap.front{opacity:0;transform:translate(-8%,22%) rotate(-12deg)}
+html.pre .shot-wrap.back{opacity:0;transform:translate(10%,-14%) rotate(12deg)}
+html:not(.settled) .shot-wrap{transition:opacity .55s var(--ease) var(--d),transform 1s cubic-bezier(.2,.9,.25,1.04) var(--d)}
+.shot-wrap.back{--d:.05s}
+.shot-wrap.front{--d:.2s}
+html.pre .card{opacity:0;transform:rotate(var(--r)) scale(.7)}
+html:not(.settled) .card{transition:opacity .35s var(--ease) .8s,transform .5s cubic-bezier(.3,1.6,.5,1) .8s}
+html.pre .cue{opacity:0}
+html:not(.settled) .cue{transition:opacity .5s .9s}
+html.pre body{overflow:hidden}
+html.instant *,html.instant *::before{transition:none!important}
+
+/* ---------- narrow ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;min-height:0;gap:64px;padding-bottom:96px}
+  .visual{max-width:640px;width:100%;margin-inline:auto}
+  .cue{display:none}
+}
+@media (max-width:640px){
+  .links a:not(.gh){display:none}
+  .links .gh{font-size:0;gap:0}
+  .intro{font-size:14px}
+  .cta{gap:8px}
+  .btn{padding:12px 13px;font-size:12px;gap:8px;flex:1 1 auto;justify-content:center}
+  .dl{flex:1 1 auto}
+  .dl-more{flex:none}
+  .dl-menu{min-width:0;width:min(340px,calc(100vw - 32px))}
+  .visual{aspect-ratio:1/.98}
+  .shot-wrap.front{--w:92%;--y:44%}
+  .shot-wrap.back{--w:84%;--x:16%;--y:7%}
+  .card.c1{left:auto;right:-1%;top:auto;bottom:-3%}
+  .card{padding:8px 10px}
+  .card span{font-size:9.5px}
+}
+@media (prefers-reduced-motion:reduce){.cur,.cue b{animation:none}}
+
+/* 首屏以下：一屏讲一件事。每块左右两栏（文字 / 画面），隔一块左右对调；画面用真实截图和录屏，
+   预设、通讯平台两块保留可以动手玩的部分。最后是 Miyu 家族的两块：LiteMiyu、LiteMiyu Android。 */
+
+.chap{border-top:1px solid var(--line);padding-block:clamp(88px,12vh,140px)}
+.chap-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(36px,6vw,96px);align-items:center}
+.chap.flip .chap-t{order:2}
+.chap-t{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
+.chap-t h2{font-weight:900;font-size:clamp(26px,3vw,40px);line-height:1.3;letter-spacing:.01em;margin:0}
+.chap-t h2 [lang="en"]{letter-spacing:-.015em}
+.chap-t h2,.chap-t h2 .ph{text-wrap:balance}
+.chap-t h2 .ph{display:inline-block}
+.chap-t p{color:var(--mute);margin:0;max-width:34em;line-height:1.8}
+.chap-v{min-width:0;display:flex;flex-direction:column;gap:14px}
+.kicker{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.kicker b{font-weight:700;color:var(--paper);background:var(--ink);padding:1px 6px;letter-spacing:0}
+.kicker [lang="zh"]{font-family:var(--f-sans);letter-spacing:.12em}
+.kicker.big{font-size:13px;letter-spacing:.14em;color:var(--ink);font-weight:700}
+.tiny{font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
+
+.cli{all:unset;cursor:pointer;display:inline-flex;align-items:center;font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);background:var(--card);padding:7px 0 7px 12px;margin-top:6px;transition:border-color .15s}
 .cli:hover{border-color:var(--ink)}
 .cli:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cli .dim{color:var(--faint);white-space:pre}
-.cli code{font-family:inherit;font-weight:600}
+.cli code{font-weight:600}
 .cli .cp{margin-left:14px;padding:0 12px;border-left:1px solid var(--line);font-size:10.5px;color:var(--mute)}
-/* install */
-.play.setup{min-height:0;align-content:start;gap:20px}
-.setup .seg{justify-self:start}
-.setup-body{display:flex;flex-direction:column;gap:16px;min-width:0}
-.lead{margin:0;font-size:14px;color:var(--mute)}
-.step{display:flex;flex-direction:column;gap:10px;min-width:0}
-.step h4{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
-.step h4 i{font-style:normal;font-family:var(--f-mono);font-size:11px;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--ink);flex:none}
-.picks{display:flex;flex-direction:column;gap:10px}
-.picks .grp-n{font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
-.chip .pk{display:block;font-family:var(--f-mono);font-size:10px;opacity:.6}
-.none{font-size:13px;color:var(--mute);margin:0}
-.cmd{display:flex;align-items:stretch;border:1px solid var(--ink);background:var(--card);min-width:0}
-.cmd code{flex:1;min-width:0;font-family:var(--f-mono);font-size:12.5px;padding:14px 16px;overflow-x:auto;white-space:nowrap}
-.cmd .copy{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:11px;padding:0 16px;border-left:1px solid var(--ink);background:var(--ink);color:var(--paper)}
-.cmd .copy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.alt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.alt li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
-.alt li > span{min-width:13em}
-.alt code{font-family:var(--f-mono);font-size:12px;color:var(--ink)}
-.alt a,.setup .tiny a{font-family:var(--f-mono);font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--faint)}
-.alt a:hover,.setup .tiny a:hover{border-color:var(--ink)}
-.play{border:1px solid var(--line);background-color:var(--card);background-image:radial-gradient(520px circle at var(--mx,-999px) var(--my,-999px),var(--wash),transparent 55%),radial-gradient(var(--dot) 1px,transparent 1px);background-size:auto,16px 16px;padding:28px;min-height:440px;display:grid;gap:22px;min-width:0}
-.play{grid-template-columns:minmax(0,1fr)}
-.play-2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}
-.side{display:flex;flex-direction:column;gap:16px;min-width:0}
-.side h4{margin:0;font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--mute);letter-spacing:.04em}
-.panel{border:1px solid var(--line);background:var(--card);min-width:0}
 
-/* reveal motion: only for elements that start below the fold */
-.js .pre{opacity:0}
-.js .pre.rv-left{transform:translateX(-80px)}
-.js .pre.rv-right{transform:translateX(80px)}
-.rv-left,.rv-right{transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
-.play{position:relative}
-.play::before{content:"";position:absolute;inset:-1px;padding:1px;pointer-events:none;z-index:3;background:radial-gradient(380px circle at var(--mx,-999px) var(--my,-999px),var(--edge),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.gw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#trail{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1}
-.play.vidplay{padding:0;min-height:0;display:block;background:none;border-color:var(--line);overflow:hidden}
-.vidplay video{width:100%;height:auto}
+/* a polished screenshot: thin edge, hatched offset shadow, slight tilt that settles when it comes into view */
+.frame{position:relative;margin:0;border:1px solid var(--edge);background:var(--card);box-shadow:0 30px 60px -30px rgba(0,0,0,.4);transform:rotate(var(--r,0deg))}
+.frame::before{content:"";position:absolute;inset:0;transform:translate(12px,12px);z-index:-1;background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,transparent 1.4px 7px);opacity:var(--hatch)}
+.frame img,.frame video{width:100%;height:auto;display:block}
+.frame.dark{background:#101113}
+.frame.flat{transform:none}
+html.js .rise:has(.flat){transform:translateY(48px)}
+html.js .rise.in:has(.flat){transform:none}
+/* screenshots come in a light and a dark copy; show the one that matches the page */
+.t-dark{display:none!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .t-dark{display:block!important}:root:not([data-theme="light"]) .t-light{display:none!important}}
+:root[data-theme="dark"] .t-dark{display:block!important}
+:root[data-theme="dark"] .t-light{display:none!important}
+.frame.swap > div[hidden]{display:none}
+.frame.swap > div{animation:pop .35s var(--ease)}
+/* two screenshots of one feature: the second one overlaps the first's lower right */
+.stack{display:flex;flex-direction:column}
+.stack .frame.sub{width:56%;align-self:flex-end;margin-top:-3%;margin-right:-4%;z-index:2}
+.csrc button{display:inline-flex;align-items:center;gap:7px}
+.csrc button i{width:9px;height:9px;border-radius:50%;flex:none}
+/* LiteMiyu gets a name as big as the hero's, one size down */
+.bigname{display:flex;flex-direction:column;gap:12px}
+.bigname .nm{font-family:var(--f-mono);font-weight:800;font-size:clamp(48px,6.2vw,88px);line-height:.95;letter-spacing:-.06em;margin-left:-.03em}
+.bigname .sub{font-weight:900;font-size:clamp(20px,2.2vw,28px);line-height:1.35;letter-spacing:.03em}
+.bigname .sub [lang="en"]{letter-spacing:-.01em}
+.frame figcaption{position:absolute;left:-1px;bottom:100%;font-family:var(--f-mono);font-size:10.5px;padding:3px 9px;background:var(--ink);color:var(--paper)}
+.pending{aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:13px;
+  background:repeating-linear-gradient(45deg,transparent 0 10px,var(--halo) 10px 11px)}
+.pending b{font-size:12px;color:var(--ink);font-weight:600}
 
-/* lightweight chart */
+/* data that isn't in yet: a ghost of the chart, and a plain note */
+.await{border:1px dashed var(--faint);background:var(--card);padding:28px 28px 22px;display:flex;flex-direction:column;gap:20px}
+.await p{display:flex;flex-direction:column;gap:4px;margin:0;font-size:13px;color:var(--mute)}
+.await p b{font-size:12px;color:var(--ink);font-weight:600}
+.await p b::before{content:"$ ";color:var(--faint)}
+.await-chart{height:200px;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line)}
+.await-chart i{flex:1;height:var(--h);background:repeating-linear-gradient(135deg,var(--faint) 0 1px,transparent 1px 6px);opacity:.7;animation:breathe 2.4s ease-in-out infinite}
+.await-chart i:nth-child(2){animation-delay:.2s}.await-chart i:nth-child(3){animation-delay:.4s}.await-chart i:nth-child(4){animation-delay:.6s}.await-chart i:nth-child(5){animation-delay:.8s}
+@keyframes breathe{50%{opacity:.3}}
+.await-lines{width:100%;height:200px;border-bottom:1px solid var(--line)}
+.await-lines path{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:4 5;animation:breathe 2.4s ease-in-out infinite}
+.await-lines path+path{animation-delay:.6s}
+
+/* 01, 02: the charts (ported from the previous page) */
 .chart{display:flex;flex-direction:column;gap:18px}
 .bars{display:flex;flex-direction:column;gap:6px}
 .bar-row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:14px;padding:4px 0}
@@ -195,7 +329,6 @@ h1 .ph{display:inline-block;white-space:nowrap}
 .mt{display:flex;flex-direction:column;gap:14px;min-width:0}
 .mt h4{margin:0;font-size:14px;font-weight:700}
 .mt h4 small{display:block;font-family:var(--f-mono);font-size:10.5px;font-weight:400;color:var(--mute);margin-top:2px}
-.method{font-size:12.5px;line-height:1.75;color:var(--mute);margin:-18px 0 0;max-width:62em;text-wrap:pretty}
 .lc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-mono);touch-action:pan-y}
 .lc .grid line{stroke:var(--line)}
 .lc .tk{font-size:10px;fill:var(--mute)}
@@ -224,27 +357,28 @@ h1 .ph{display:inline-block;white-space:nowrap}
 .lc.shown .labs{opacity:1}
 @media (max-width:900px){.duel{grid-template-columns:minmax(0,1fr);gap:0}.mt + .mt{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}}
 
-/* persona */
-.convo{display:flex;flex-direction:column;gap:12px;padding:18px;min-height:300px;justify-content:flex-end}
-.bubble{max-width:85%;padding:9px 13px;font-size:14px;line-height:1.55;animation:pop .35s var(--ease) both}
-.bubble.u{align-self:flex-end;background:var(--panel)}
-.bubble.a{align-self:flex-start;background:var(--ink);color:var(--paper)}
-.mems{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);font-size:13.5px}
-.mems li{padding:9px 0;border-bottom:1px solid var(--line)}
-.mems li.new{animation:pop .4s var(--ease) both}
-.mems li.empty{color:var(--mute);font-size:12.5px}
-@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.chart-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.chap.wide .chap-g{grid-template-columns:minmax(0,1fr);gap:44px}
+.chap.wide .chap-t{max-width:760px}
+.chap.wide .panel{padding:28px 28px 22px}
+.datenote{font-family:var(--f-mono);font-size:10.5px;color:var(--faint)}
+.datenote [lang="zh"]{font-family:var(--f-sans)}
+details.method{border-top:1px solid var(--line);padding-top:12px}
+details.method summary{cursor:pointer;font-size:12.5px;color:var(--mute);list-style:none}
+details.method summary::before{content:"+ ";font-family:var(--f-mono)}
+details.method[open] summary::before{content:"− "}
+details.method p{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--mute);max-width:62em}
 
-/* preset */
-#presets{justify-self:start}
+/* panels for the playable parts */
+.panel{border:1px solid var(--line);background:var(--card);padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 -1px var(--panel)}
+.seg.wide{flex-wrap:wrap;align-self:flex-start}
+.seg.wide [lang="zh"]{font-family:var(--f-sans)}
 .ptree{columns:2;column-gap:10px}
-@media (max-width:900px){.ptree{columns:1}}
 .grp{border:1px solid var(--line);background:var(--card);break-inside:avoid;margin-bottom:10px}
 .grp:last-child{margin-bottom:0}
 .grp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);font-size:12.5px;font-weight:700}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
 .tool{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 12px;font-size:13px;background:var(--card)}
-.tool:last-child:nth-child(odd){grid-column:1/-1}
 .tg{all:unset;cursor:pointer;width:30px;height:16px;border:1px solid var(--faint);position:relative;transition:background .15s,border-color .15s;flex:none}
 .tg::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;background:var(--faint);transition:transform .2s var(--ease),background .15s}
 .tg[aria-checked="true"]{background:var(--ink);border-color:var(--ink)}
@@ -253,488 +387,747 @@ h1 .ph{display:inline-block;white-space:nowrap}
 .tg[aria-checked="mixed"]::after{transform:translateX(7px);background:var(--ink)}
 .tg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-/* streaming render */
-.stream{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto;width:100%}
-.stream-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.stream-body{min-height:500px;display:flex;flex-direction:column;gap:16px;border:1px solid var(--line);background:var(--card);padding:24px 28px}
-.blk{min-width:0}
-.blk.src{font-family:var(--f-mono);font-size:12.5px;line-height:1.75;white-space:pre-wrap;color:var(--mute)}
-.blk.typing > :last-child::after,.blk.typing.src::after{content:"";display:inline-block;width:.55em;height:1.05em;background:var(--ink);vertical-align:-.18em;margin-left:2px}
-.blk.wipe{animation:wipe .42s var(--ease) both}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.blk h5{font-size:22px;font-weight:900;margin:0}
-.blk p{margin:0;font-size:14.5px}
-.blk table{border-collapse:collapse;font-size:13px;width:min(320px,100%)}
-.blk th,.blk td{border:1px solid var(--line);padding:5px 12px;text-align:left}
-.blk th{background:var(--panel);font-weight:700}
-.pbar{display:inline-block;width:64px;height:4px;background:var(--panel);margin-right:10px;vertical-align:middle}
-.pbar i{display:block;height:100%;background:var(--ink)}
-.blk .math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-style:italic;font-size:26px}
-.blk .math sup{font-size:.6em}
-.blk svg.flow{width:300px;max-width:100%;height:44px;overflow:visible}
-.blk svg.flow rect{fill:var(--panel);stroke:var(--ink)}
-.blk svg.flow text{fill:var(--ink);font-family:var(--f-sans);font-size:11.5px}
-.blk svg.flow path{stroke:var(--ink);fill:none}
-.blk .code{margin:0;font-family:var(--f-mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;white-space:pre-wrap}
-.code .k{color:var(--ink);font-weight:700}.code .f{color:var(--ink)}.code .s{color:var(--mute)}
-
-/* colours */
-.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.csrc{display:flex;flex-direction:column;gap:8px;min-height:84px}
-.cavs{display:flex;gap:10px}
-.cav{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;border:1px solid var(--line)}
-.cav[aria-pressed="true"],.wp[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
-.cav:focus-visible,.wp:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.wps{display:flex;gap:8px}
-.wp{all:unset;cursor:pointer;flex:1;height:52px;border:1px solid var(--line)}
-.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.pal div{display:flex;flex-direction:column;gap:4px;min-width:0}
-.pal i{display:block;height:30px;border:1px solid var(--line);transition:background .5s}
-.pal span{font-family:var(--f-mono);font-size:9px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app[hidden],.tuim[hidden]{display:none}
-.app{display:grid;grid-template-columns:120px minmax(0,1fr);min-height:330px;border:1px solid var(--line);overflow:hidden;font-size:12px;transition:background .5s,color .5s}
-.app *{transition:background .5s,color .5s,border-color .5s}
-.app-side{padding:12px;display:flex;flex-direction:column;gap:6px}
-.app-side b{font-size:13px;margin-bottom:6px}
-.app-side span{padding:4px 8px;white-space:nowrap}
-.app-main{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:16px}
-.app-main .m{max-width:80%;padding:7px 11px}
-.app-main .m.u{align-self:flex-end}
-.app-in{margin-top:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
-.app-in i{width:18px;height:18px;border-radius:50%}
-
-.tuim{display:grid;grid-template-columns:minmax(0,1fr) 160px;min-height:330px;font-family:var(--f-mono);font-size:11px;line-height:1.7;border:1px solid var(--line);transition:background .5s,color .5s}
-.tuim *{transition:color .5s,background .5s,border-color .5s}
-.tm-main{padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.tm-side{padding:12px;border-left:1px solid;display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;white-space:nowrap}
-.tm-side .tm-acc{margin-top:8px}
-.tm-side .tm-acc:first-child{margin-top:0}
-.tm-user{border-left:2px solid;padding:2px 8px}
-.tm-in{margin-top:auto;border:1px solid;border-radius:4px;padding:4px 8px}
-.tm-status{font-size:10px}
-.tm-bar{height:5px;border:1px solid;margin:3px 0}
-.tm-bar i{display:block;height:100%;width:22%}
-@media (max-width:560px){.tuim{grid-template-columns:minmax(0,1fr)}.tm-side{display:none}}
-
-/* chat */
-.phone{display:flex;flex-direction:column;min-width:0}
+/* messaging */
+.im{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
+.phone{border:1px solid var(--ink);background:var(--card);box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;min-width:0}
 .phone-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
 .phone-h b{font-size:14px}
-.feed{height:360px;overflow:hidden;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-size:13.5px}
+.feed{height:380px;overflow:hidden;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-size:13.5px}
 .row{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:pop .32s var(--ease) both}
 .row.me{align-self:flex-end;flex-direction:row-reverse}
 .row .face{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--paper)}
 .row .face img{width:26px;height:26px;border-radius:50%}
-.rimg{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:var(--card);border:1px solid var(--line);font-size:12px;box-shadow:0 6px 18px -10px rgba(0,0,0,.35);max-width:260px}
-.rimg b{font-size:14px;margin-bottom:4px}
 .row .bub{display:flex;flex-direction:column;gap:2px;min-width:0}
 .row.me .bub{align-items:flex-end}
 .row small{font-family:var(--f-mono);font-size:10px;color:var(--mute)}
 .row p{margin:0;padding:7px 11px;background:var(--panel);line-height:1.55}
 .row.bot p{background:var(--ink);color:var(--paper)}
+.rimg{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:var(--card);border:1px solid var(--line);font-size:12px;max-width:260px}
+.rimg b{font-size:14px;margin-bottom:4px}
 .sys{align-self:center;font-size:11.5px;color:var(--mute);animation:pop .32s var(--ease) both;text-align:center}
 .dots{display:inline-flex;gap:4px;padding:10px 12px;background:var(--ink)}
 .dots i{width:5px;height:5px;border-radius:50%;background:var(--paper);animation:dot 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@keyframes dot{50%{opacity:.25}}
+.im-side{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.im-side h4{margin:6px 0 0;font-size:12.5px;color:var(--mute);font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;font-size:12.5px;padding:6px 12px;border:1px solid var(--line);background:var(--card);transition:border-color .15s;line-height:1.4}
+.chip:hover{border-color:var(--ink)}
+.chip.mono{font-family:var(--f-mono);font-size:11.5px}
+.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-/* market */
-.pkgs{display:flex;flex-direction:column;gap:12px}
-.pkg{border:1px solid var(--line);background:var(--card)}
-.pkg-h{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px}
-.pkg .ic{width:40px;height:40px;border:1px solid var(--ink);display:grid;place-items:center;font-family:var(--f-mono);font-size:14px;font-weight:700}
-.pkg b{font-size:14.5px;display:block}
-.pkg .desc{font-size:12px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inst{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:11px;padding:6px 12px;border:1px solid var(--ink);min-width:4.8em;text-align:center;position:relative;overflow:hidden;background:var(--ink);color:var(--paper)}
-.inst [lang="zh"]{font-family:var(--f-sans)}
-.inst[data-s="busy"]{cursor:progress;background:none;color:var(--ink)}
-.inst[data-s="busy"]::before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.15;transform-origin:left;animation:fill .9s linear forwards}
-.inst[data-s="done"]{background:none;color:var(--ink)}
-@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.inst:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.effect{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
-.effect > div{overflow:hidden}
-.pkg.installed .effect{grid-template-rows:1fr}
-.effect .in{border-top:1px dashed var(--line);padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:8px}
-.sticker{all:unset;cursor:pointer;align-self:flex-start;font-size:22px;padding:10px 16px;border:1px solid var(--line);background:var(--paper)}
-.sticker:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.newtool{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.newtool code{font-family:var(--f-mono);font-size:11.5px;padding:3px 8px;border:1px solid var(--line)}
-.newtool code.hl{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.skins{display:flex;gap:8px;flex-wrap:wrap}
-.skin{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11.5px;padding:5px 10px 5px 6px;border:1px solid var(--line)}
-.skin i{width:28px;height:16px;display:block}
-.skin[aria-pressed="true"]{border-color:var(--ink)}
-.skin:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.pkg.own{border-style:dashed}
-a.inst{text-decoration:none}
-.snip{margin:0;border-top:1px dashed var(--line);padding:12px 14px;font-family:var(--f-mono);font-size:12px;line-height:1.7;overflow-x:auto;color:var(--mute)}
+/* market: the SDK snippet sits under the screenshot like a note */
+.snip{margin:8px 0 0 8%;border:1px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);padding:12px 16px;font-family:var(--f-mono);font-size:12px;line-height:1.7;overflow-x:auto;color:var(--mute);transform:rotate(-.4deg)}
 .snip .k,.snip .s{color:var(--ink);font-weight:600}
-.pkg-hint{font-size:12px;color:var(--mute);margin:0}
+.snip .c{color:var(--faint)}
+
+/* the family */
+.family-h{border-top:1px solid var(--line);padding-top:72px;margin-bottom:-56px}
+.chap.fam{border-top:0}
+.install.mini{max-width:480px}
+.install.mini .install-t{font-family:var(--f-mono)}
+.more{font-family:var(--f-mono);font-size:12px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.more:hover{color:var(--ink)}
+.devices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-left:4%}
+.devices > span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;border:1px solid var(--line);background:var(--card);padding:5px 11px}
+.devices > span::before{content:"";width:6px;height:6px;background:var(--ink)}
+.soon{font-family:var(--f-sans);font-size:10.5px;letter-spacing:.04em;text-transform:none;font-weight:500;border:1px solid var(--ink);padding:1px 7px;color:var(--ink)}
+
+/* phone sketch for LiteMiyu Android */
+.handset{width:min(320px,86%);margin-inline:auto;border:1px solid var(--ink);border-radius:30px;background:var(--card);padding:16px 14px 14px;box-shadow:10px 10px 0 -1px var(--panel),0 30px 60px -30px rgba(0,0,0,.4);transform:rotate(2deg)}
+.hs-bar{display:flex;justify-content:space-between;align-items:baseline;padding:4px 6px 12px;border-bottom:1px solid var(--line)}
+.hs-bar b{font-family:var(--f-mono);font-size:13px}
+.hs-body{display:flex;flex-direction:column;gap:10px;padding:14px 4px;min-height:300px;justify-content:flex-end;font-size:13px}
+.hs-body p{margin:0;line-height:1.55}
+.hs-u{align-self:flex-end;max-width:86%;background:var(--panel);padding:8px 11px}
+.hs-tool{font-size:11px;color:var(--mute);border-left:2px solid var(--line);padding-left:8px}
+.hs-tool .mono{font-size:10.5px}
+.hs-a{max-width:90%;padding:8px 11px;background:var(--ink);color:var(--paper)}
+.hs-in{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 12px;color:var(--mute);font-family:var(--f-mono);font-size:12px}
+.hs-in i{margin-left:auto;width:14px;height:14px;background:var(--ink)}
 
 /* footer */
-.foot-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:36px 20px;flex-wrap:wrap}
-footer{background:var(--ink);color:var(--paper);position:relative;z-index:1}
-.foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:36px;align-items:center;padding-block:72px 48px}
-.foot .mark{width:84px;height:84px;color:var(--paper)}
-.foot-cmd{font-family:var(--f-mono);font-weight:700;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.04em}
-.foot-cmd .dim{opacity:.4;font-weight:400}
-.foot-links{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono);font-size:12px;text-align:right}
-.foot-links a{text-decoration:none;opacity:.6}
-.foot-links a:hover{opacity:1}
-.fine{font-family:var(--f-mono);font-size:10.5px;opacity:.4;padding-bottom:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;letter-spacing:.04em}
+.foot{border-top:1px solid var(--line);padding-block:36px 40px}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.foot-links{display:flex;gap:22px;font-family:var(--f-mono);font-size:12.5px}
+.foot-links a{text-decoration:none;color:var(--mute)}
+.foot-links a:hover{color:var(--ink)}
+.foot-links [lang="zh"]{font-family:var(--f-sans)}
 
-@media (max-width:1100px){
-  .main{grid-template-columns:minmax(0,1fr)}
-  .rail{display:none}
+/* lightbox for the hero previews */
+.lightbox{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);width:100%;overflow:visible}
+.lightbox::backdrop{background:rgba(6,7,8,.86)}
+.lightbox img{width:100%;height:auto;max-height:82vh;object-fit:contain;border:1px solid rgba(255,255,255,.15)}
+.lb-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;color:#eceef0}
+.lb-bar button{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:12px;color:#eceef0;border:1px solid rgba(255,255,255,.3);padding:5px 11px}
+.lb-bar button:hover{border-color:#fff}
+.lb-bar .tiny{color:#b4b7bc;min-width:12em;text-align:center}
+.lb-bar [lang="zh"]{font-family:var(--f-sans)}
+.shot-wrap.front{cursor:zoom-in}
+
+/* reveal: visuals rise and settle their tilt; headings decode (chapters.js) */
+html.js .rise{opacity:0;transform:translateY(48px) rotate(-2.5deg);transition:opacity .8s var(--ease),transform 1s cubic-bezier(.2,.9,.25,1.04)}
+html.js .rise.in{opacity:1;transform:none}
+html.js .chap-t > *:not(h2){opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+html.js .chap-t.in > *{opacity:1;transform:none}
+html.js .chap-t.in > *:nth-child(3){transition-delay:.12s}
+html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
+
+@media (max-width:980px){
+  .chap-g{grid-template-columns:1fr;gap:40px}
+  .chap.flip .chap-t{order:0}
+  .im{grid-template-columns:1fr}
 }
-@media (max-width:900px){
-  .hero{gap:48px;padding-block:32px 72px}
-  .play-2{grid-template-columns:minmax(0,1fr)}
-  .chap{padding-top:88px}
-  .foot{grid-template-columns:minmax(0,1fr);gap:24px}
-  .foot-links{text-align:left;flex-direction:row;gap:18px;flex-wrap:wrap}
+@media (max-width:640px){
+  .ptree{columns:1}
+  .feed{height:340px}
+  .snip{margin-left:0}
+  .family-h{padding-top:56px}
 }
-@media (max-width:560px){
-  .reel{--sw:80vw;gap:10px}
-  .links{display:none}
-  .play{padding:16px}
-  .bar-row,.axis,.mt .bar-row{grid-template-columns:86px minmax(0,1fr);gap:10px}
-  .bar-row .nm,.val{font-size:11px}
-  .pal span{font-size:8px;letter-spacing:-.02em}
-  .app{grid-template-columns:minmax(0,1fr)}
-  .app-side{display:none}
-  .pkg .desc{white-space:normal}
-  .cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
-  #presets{display:flex;flex-wrap:nowrap;justify-self:stretch}
-  :root[data-lang="en"] #presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  :root[data-lang="en"] .tools{grid-template-columns:minmax(0,1fr)}
-  #presets button{flex:1 1 auto;padding:6px 4px;text-align:center;white-space:nowrap}
-  .snip{white-space:pre-wrap;overflow-wrap:anywhere}
-}
-@media (prefers-reduced-motion:reduce){
-  .cur,.dots i{animation:none}
-  .row,.sys,.bubble{animation:none}
-  .bar{transition:none}
-}
+@media (prefers-reduced-motion:reduce){.await-chart i,.await-lines path{animation:none}}
+.frame figcaption [lang="zh"]{font-family:var(--f-sans)}
+
 </style>
-
+<script>
+/* 在第一帧之前决定放不放入场动画，免得页面先闪一下完整内容。
+   同一次浏览只放一次（sessionStorage）。 */
+(() => {
+  const r = document.documentElement;
+  try { const l = localStorage.getItem('miyu-lang-chosen'); r.dataset.lang = l || (/^zh/i.test(navigator.language) ? 'zh' : 'en'); } catch (e) { r.dataset.lang = 'zh'; }
+  const DEMO_ALWAYS = false;
+  let seen = false; try { seen = sessionStorage.getItem('miyu-intro-seen') === '1'; } catch (e) {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && !document.hidden && (DEMO_ALWAYS || !seen)) { r.classList.add('pre'); history.scrollRestoration = 'manual'; }
+})();
+</script>
 </head>
 <body>
-<canvas id="trail" aria-hidden="true"></canvas>
-
+<div class="page">
 <div class="wrap">
-  <nav class="topnav">
-    <a class="brand" href="#top" id="top"><img class="mark" src="assets/logo/logo-64.png" width="64" height="64" alt="">miyu</a>
+  <nav class="nav">
+    <a class="brand" href="#"><img id="brand-logo" src="assets/logo/logo-64.png" width="64" height="64" alt="">miyu</a>
     <div class="nav-r">
       <div class="links">
-        <a href="https://github.com/miyu-agent/miyu/tree/main/docs" target="_blank" rel="noopener"><span lang="zh">文档</span><span lang="en">Docs</span></a>
-        <a href="https://github.com/miyu-agent" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/README.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/README.md"><span lang="zh">文档</span><span lang="en">Docs</span></a>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub</a>
       </div>
-      <div class="seg" role="group" aria-label="语言 / Language">
-        <button data-lang="zh" aria-pressed="true">中</button>
-        <button data-lang="en" aria-pressed="false">EN</button>
-      </div>
+      <div class="seg" role="group" aria-label="语言 / Language"><button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button></div>
     </div>
   </nav>
 
   <section class="hero">
-    <div class="stage">
-      <canvas id="glyphs" role="img" aria-label="用 miyu 四个字母拼成的 logo，鼠标划过会搅动字符，点击会扩散波纹"></canvas>
-    </div>
-    <div class="hero-t">
-      <h1>Miyu Agent Harness</h1>
-      <p class="traits">
+    <div class="copy">
+      <p class="eyebrow rv" style="--i:0"><i></i>Miyu Agent Harness</p>
+      <h1 class="rv" style="--i:1">Miyu<span class="cur" aria-hidden="true"></span></h1>
+      <p class="lead rv" style="--i:2">
         <span lang="zh"><span class="ph">用户友好</span><i>/</i><span class="ph">极致轻量</span><i>/</i><span class="ph">功能完备</span></span>
         <span lang="en"><span class="ph">User-friendly</span><i>/</i><span class="ph">Ultra-light</span><i>/</i><span class="ph">Full-featured</span></span>
       </p>
-      <div class="cta" id="dl">
-        <a class="btn solid" id="dl-btn" href="#"><span lang="zh">下载 <span data-os-name>Linux</span> 版</span><span lang="en">Download for <span data-os-name>Linux</span></span></a>
+      <p class="intro rv" style="--i:3">
+        <span lang="zh">一个简单易上手、界面干净、占用极低的 Agent Harness。记忆、知识库、子代理、Skills、MCP 开箱即用，装上软件包还能接入通讯平台、语音助手等能力。</span>
+        <span lang="en">An agent harness that is easy to pick up, clean and extremely light. Memory, knowledge bases, subagents, Skills and MCP work out of the box, and packages add chat platforms, a voice assistant and more.</span>
+      </p>
+      <div class="cta rv" style="--i:4">
+        <div class="dl" id="dl">
+          <a class="btn solid dl-main" id="dl-main" href="https://github.com/miyu-agent/miyu/releases">
+            <svg class="ico os" viewBox="0 0 24 24" aria-hidden="true"><path id="dl-os-icon"/></svg>
+            <span lang="zh">下载 <span data-os-name>Linux</span> 桌面版</span><span lang="en">Desktop app for <span data-os-name>Linux</span></span>
+            <svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </a>
+          <button class="btn solid dl-more" id="dl-more" aria-haspopup="true" aria-expanded="false" aria-label="其他系统 / Other systems"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+          <div class="dl-menu" id="dl-menu" hidden></div>
+        </div>
+        <a class="btn" href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/guide/quickstart.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/guide/quickstart.md"><span lang="zh">快速上手</span><span lang="en">Quick start</span> →</a>
       </div>
-      <div class="plat"><span lang="zh">首个正式版即将发布</span><span lang="en">First release coming soon</span></div>
+      <div class="install rv" style="--i:5">
+        <div class="install-h">
+          <div class="install-t"><b>&gt;_</b><span lang="zh">终端版</span><span lang="en">Terminal</span></div>
+          <div class="tabs" role="tablist" aria-label="终端版安装方式 / Install the terminal edition">
+          <button role="tab" data-k="script" aria-selected="true"><span lang="zh">安装脚本</span><span lang="en">Script</span></button>
+          <button role="tab" data-k="win" aria-selected="false">Windows</button>
+          <button role="tab" data-k="aur" aria-selected="false">AUR</button>
+          <button role="tab" data-k="brew" aria-selected="false">Homebrew</button>
+          </div>
+        </div>
+        <div class="cmd"><code id="cmd"></code><button class="copybtn" id="copy">copy</button></div>
+      </div>
+      <div class="meta rv" style="--i:6">
+        <span class="tag"><b lang="zh">开源</b><b lang="en">Open source</b><span>AGPL-3.0</span></span>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub</a>
+      </div>
     </div>
+
+    <div class="visual" id="visual">
+      <figure class="shot-wrap front" data-k="web" tabindex="-1">
+        <figcaption><span lang="zh">网页界面</span><span lang="en">Web UI</span></figcaption>
+        <div class="shot"><img src="assets/web-use.webp" width="2479" height="1334" alt="Miyu 网页界面：对话中" decoding="async"></div>
+      </figure>
+      <figure class="shot-wrap back" data-k="tui" tabindex="0" role="button" aria-label="切到终端界面 / Show the terminal UI">
+        <figcaption><span lang="zh">终端界面</span><span lang="en">Terminal UI</span></figcaption>
+        <div class="shot"><img src="assets/tui-use.webp" width="2540" height="1389" alt="Miyu 终端界面：对话中" decoding="async"></div>
+      </figure>
+      <div class="card c1" id="card1"><b lang="zh">开箱即用</b><b lang="en">Ready out of the box</b><span>memory · subagents · skills · mcp</span></div>
+    </div>
+    <a class="cue" href="#next"><span lang="zh">$ 往下滚继续</span><span lang="en">$ scroll to continue</span> <b>↓</b></a>
   </section>
+</div>
 
-  <section class="screens" id="screens" aria-label="界面截图">
-    <div class="tilt" id="tilt">
-      <div class="reel" id="reel"></div>
+<main id="next">
+
+<!-- 01 lightweight: data comes from the 12-01 benchmark round -->
+<section class="chap" id="c-light">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>01</b><span lang="zh">轻量</span><span lang="en">Lightweight</span></p>
+      <h2><span lang="zh">占用极低，极速运行。</span><span lang="en">Tiny footprint. Fast all the way.</span></h2>
+      <p><span lang="zh">和主流 Agent Harness 在同一台机器、同一套条件下对比内存和 CPU 占用。</span><span lang="en">Memory and CPU use, side by side with popular agent harnesses on the same machine under the same conditions.</span></p>
     </div>
-    <div class="shot-nav">
-      <button id="shot-prev" aria-label="上一张 / Previous">←</button>
-      <span class="tiny" id="shot-cap" aria-live="polite"></span>
-      <button id="shot-next" aria-label="下一张 / Next">→</button>
+    <div class="chap-v rise">
+      <div class="panel chart">
+        <div class="chart-h">
+          <div class="seg" role="group" aria-label="指标 / Metric" id="metric"><button data-m="mem" aria-pressed="true"><span lang="zh">内存</span><span lang="en">Memory</span></button><button data-m="cpu" aria-pressed="false">CPU</button></div>
+          <span class="tiny" id="unit"></span>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="axis" id="axis"><span></span><div></div></div>
+        <span class="datenote"><span lang="zh">2026 年 10 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured October 2026; updates when the new benchmark round is done</span></span>
+      </div>
     </div>
-  </section>
-  <dialog class="lightbox" id="lightbox" aria-label="大图 / Full size">
-    <img id="lb-img" alt="">
-    <div class="lb-bar">
-      <button id="lb-prev" aria-label="上一张 / Previous">←</button>
-      <span class="tiny" id="lb-cap"></span>
-      <button id="lb-next" aria-label="下一张 / Next">→</button>
-      <button id="lb-close" aria-label="关闭 / Close">esc ✕</button>
+  </div>
+</section>
+
+<!-- 02 under load -->
+<section class="chap wide" id="c-stress">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>02</b><span lang="zh">极端负载</span><span lang="en">Under load</span></p>
+      <h2><span lang="zh">极端负载下也能快速运行。</span><span lang="en">Still fast under extreme load.</span></h2>
+      <p><span lang="zh">电脑卡住的时候，正是需要 Agent 来修的时候。CPU、内存、硬盘一起被压满时，Miyu 照样能启动、能打字、能执行命令。</span><span lang="en">When your computer is stuck is exactly when you need an agent to fix it. With CPU, memory and disk all saturated, Miyu still starts, still takes your typing, still runs commands.</span></p>
     </div>
-  </dialog>
+    <div class="chap-v rise">
+      <div class="panel">
+        <div class="duel" id="duel"></div>
+        <span class="datenote"><span lang="zh">2026 年 11 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured November 2026; updates when the new benchmark round is done</span></span>
+        <details class="method"><summary><span lang="zh">测试方法</span><span lang="en">How it was measured</span></summary><p><span lang="zh">测试机是 8 核 16 线程、22G 内存的 Ryzen 7 8745HS。交互速度量了空载和三种压力：CPU 超订是 256 个线程烧 CPU，2000 线程是 2000 个线程每 1 毫秒醒一次，全叠加是整机压满：128 个线程烧 CPU，1000 个线程抢调度，32 个进程不停 fork，32 对线程来回切换，同时还有占内存和写盘的程序，平均负载约 830；cat 是同时开着的最简单的终端程序，当参照，空载为终端去掉按键等待后的复测值。吞吐是 50、200 个会话同时不停地跑；内存是 50、200 个会话各跑 5 轮、歇 10 秒后量的。pi 一个会话一个进程，200 个会话内存不够、开不起来，这两项是推算的：50 个会话时它已用满约 13 个 CPU 线程，10→50 个会话吞吐只从 81 涨到 117 轮/秒，200 个会话也就约 120 轮/秒；内存按 50 个会话的 3.6 GB 乘 4。万轮是一个会话连着跑 1 万轮，按当时上下文的大小分档，量每一步扣掉模型以后各家自己花的时间：跑工具、整理历史、拼请求；dsh 到不了 17 万 token 就压缩了。五家接同一个本地假模型、跑同一套工具调用，比的只是 harness 本身。</span><span lang="en">Test machine: Ryzen 7 8745HS, 8 cores / 16 threads, 22 GB RAM. Interaction speed is measured idle and under three loads: CPU ×16 is 256 threads burning CPU, 2k threads is 2,000 threads waking every millisecond, and all at once saturates the whole machine with 128 threads burning CPU, 1,000 threads fighting over the scheduler, 32 processes forking nonstop and 32 thread pairs ping-ponging, plus programs hogging memory and writing to disk, for a load average around 830; cat is the simplest terminal program, run alongside as a reference, and the idle figure is a retest after the TUI dropped its keypress wait. Throughput runs 50 and 200 sessions at once; memory is measured after 50 and 200 sessions each run 5 turns and sit idle for 10 seconds. pi runs one process per session and runs out of memory before 200, so both of its figures are estimates: at 50 sessions it already saturates about 13 CPU threads, and going from 10 to 50 sessions only lifted it from 81 to 117 turns/s, so 200 sessions lands around 120 turns/s; memory is 4× the 3.6 GB measured at 50. The 10,000-turn test runs one session nonstop and times each step by context size, minus the model: running tools, tidying history, building the request; dsh compacts before reaching 170k tokens. All five use the same local fake model and the same tool calls, so only the harness itself is measured.</span></p></details>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <div class="main">
-    <aside class="rail" aria-label="章节" id="rail"></aside>
-    <div>
+<!-- 03 personas + memory: real screenshot -->
+<section class="chap" id="c-persona">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>03</b><span lang="zh">人格与记忆</span><span lang="en">Personas &amp; memory</span></p>
+      <h2><span lang="zh">创建独属于你的人格。</span><span lang="en">Create a persona that's yours alone.</span></h2>
+      <p><span lang="zh">开箱即用的记忆功能让 Agent 随你一起成长，真正认识你。</span><span lang="en">Memory works out of the box, so the agent grows with you and really gets to know you.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu persona</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="stack">
+        <figure class="frame" style="--r:-.6deg"><img class="t-light" src="assets/media/memory-turn-light.webp" width="1600" height="514" alt="对 Miyu 说了自己的习惯，它用两次 Remember 记下了两条记忆" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/memory-turn-dark.webp" width="1600" height="514" alt="对 Miyu 说了自己的习惯，它用两次 Remember 记下了两条记忆" loading="lazy" decoding="async"></figure>
+        <figure class="frame sub" style="--r:.8deg"><figcaption><span lang="zh">设置 · 记忆</span><span lang="en">Settings · Memory</span></figcaption><img class="t-light" src="assets/media/memory-list-light.webp" width="1440" height="540" alt="设置里的记忆列表，能看到刚记下的两条" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/memory-list-dark.webp" width="1440" height="540" alt="设置里的记忆列表，能看到刚记下的两条" loading="lazy" decoding="async"></figure>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <!-- lightweight -->
-      <section class="chap" id="c-light" data-zh="轻量" data-en="Lightweight">
-        <header class="fh">
-          <h2><span lang="zh">占用极低，极速运行。</span><span lang="en">Tiny footprint. Fast all the way.</span></h2>
-        </header>
-        <div class="play rv-glyph" style="min-height:0">
-          <div class="chart">
-            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-              <div class="seg" role="group" aria-label="指标" id="metric">
-                <button data-m="mem" aria-pressed="true"><span lang="zh">内存</span><span lang="en">Memory</span></button>
-                <button data-m="cpu" aria-pressed="false">CPU</button>
-              </div>
-              <span class="tiny" id="unit"></span>
-            </div>
-            <div class="bars" id="bars"></div>
-            <div class="axis" id="axis"><span></span><div></div></div>
-          </div>
+<!-- 04 presets: interactive, the real four presets and groups -->
+<section class="chap flip" id="c-preset">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>04</b><span lang="zh">预设</span><span lang="en">Presets</span></p>
+      <h2><span lang="zh">自定义预设，选择你想要的功能，关闭你不需要的一切。</span><span lang="en">Pick the features you want with presets. Switch off everything you don't.</span></h2>
+      <p><span lang="zh">关掉的功能不会写进提示词，模型看不到，也不占上下文。</span><span lang="en">Whatever is switched off never reaches the prompt, so the model never sees it and it costs no context.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu preset</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="panel">
+        <div class="seg wide" role="group" aria-label="预设 / Preset" id="presets"></div>
+        <div class="ptree" id="tools"></div>
+        <span class="tiny" id="loadtxt"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 rendering: real recording -->
+<section class="chap" id="c-render">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>05</b><span lang="zh">渲染</span><span lang="en">Rendering</span></p>
+      <h2><span lang="zh">丰富的渲染效果。</span><span lang="en">Rich rendering.</span></h2>
+      <p><span lang="zh">公式、Markdown、Mermaid、图片，边输出边渲染。</span><span lang="en">Math, Markdown, Mermaid and images, rendered as the answer streams in.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame flat"><video class="autoplay" src="assets/media/render.mp4" poster="assets/media/render-poster.jpg" width="1280" height="800" muted loop playsinline preload="none" aria-label="Miyu 网页界面流式输出一段回答，公式、表格、代码和 Mermaid 流程图边输出边渲染"></video></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 06 shell: real recording (existing) -->
+<section class="chap flip" id="c-shell">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>06</b><span lang="zh">终端集成</span><span lang="en">Shell</span></p>
+      <h2><span lang="zh">终端无缝集成，彻底改变终端工作流。</span><span lang="en">Lives in your shell. A new way to work in the terminal.</span></h2>
+      <p><span lang="zh">在 shell 里直接提问，Agent 执行命令、回答问题，答完把提示符还给你。</span><span lang="en">Ask right in your shell. The agent runs commands, answers, and hands the prompt back when it's done.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu shellhook</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame dark flat"><video class="autoplay" src="assets/shell.mp4" poster="assets/shell-poster.jpg" width="1086" height="718" muted loop playsinline preload="none" aria-label="在 fish 里直接问电脑状况，Agent 在 shell 里执行命令、回答，答完把提示符还回来"></video></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 07 colours: real screenshots, one per colour source -->
+<section class="chap" id="c-color">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>07</b><span lang="zh">配色</span><span lang="en">Colors</span></p>
+      <h2><span lang="zh">配色自动切换，无缝融入桌面主题。</span><span lang="en">Colors switch on their own to match your desktop theme.</span></h2>
+      <p><span lang="zh">跟随人格的头像或桌面壁纸取色，深浅色跟着系统走。</span><span lang="en">Colors follow your persona's avatar or your wallpaper. Light and dark follow the system.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="seg wide csrc" role="group" aria-label="配色来源 / Color source">
+        <button data-c="persona-blue" aria-pressed="true"><i style="background:#3d6fd8"></i><span lang="zh">跟随人格 · 蓝色头像</span><span lang="en">Follow persona · blue avatar</span></button>
+        <button data-c="persona-orange" aria-pressed="false"><i style="background:#e8742c"></i><span lang="zh">跟随人格 · 橙色头像</span><span lang="en">Follow persona · orange avatar</span></button>
+        <button data-c="wallpaper" aria-pressed="false"><i style="background:#3f9a5a"></i><span lang="zh">跟随壁纸 · 绿色壁纸</span><span lang="en">Follow wallpaper · green wallpaper</span></button>
+      </div>
+      <figure class="frame swap" style="--r:-.5deg" id="cframe"><div data-c="persona-blue"><img class="t-light" src="assets/media/color-persona-blue-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/color-persona-blue-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div><div data-c="persona-orange" hidden><img class="t-light" src="assets/media/color-persona-orange-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/color-persona-orange-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div><div data-c="wallpaper" hidden><img class="t-light" src="assets/media/color-wallpaper-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/color-wallpaper-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 08 messaging: interactive phone (real QQ / Telegram screenshots need a real phone) -->
+<section class="chap flip" id="c-im">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>08</b><span lang="zh">通讯平台</span><span lang="en">Messaging</span></p>
+      <h2><span lang="zh">接入通讯平台，用手机也能远程对话 Agent 执行任务。</span><span lang="en">Connect your chat apps and hand the agent tasks from your phone.</span></h2>
+      <p><span lang="zh">支持 QQ 和 Telegram，私聊、群聊都能用。</span><span lang="en">Works with QQ and Telegram, in direct chats and groups.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu im</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="im">
+        <div class="phone">
+          <div class="phone-h"><div><b id="chat-title"></b> <span class="tiny" id="chat-sub"></span></div><span class="tiny" id="chat-plat"></span></div>
+          <div class="feed" id="feed" aria-live="polite"></div>
         </div>
-      </section>
-
-      <!-- extreme load: stress test 2026-11-10, five harnesses on the same machine and fake model -->
-      <section class="chap" id="c-stress" data-zh="极端负载" data-en="Under load">
-        <header class="fh">
-          <h2><span lang="zh">极端负载下也能快速运行。</span><span lang="en">Still fast under extreme load.</span></h2>
-        </header>
-        <div class="play rv-glyph" style="min-height:0">
-          <div class="duel" id="duel"></div>
+        <div class="im-side">
+          <div class="seg" role="group" aria-label="平台 / Platform" id="plat"><button data-p="qq" aria-pressed="true">QQ</button><button data-p="tg" aria-pressed="false">Telegram</button></div>
+          <div class="seg" role="group" aria-label="聊天 / Chat" id="chat-tabs"><button data-c="0" aria-pressed="true"><span lang="zh">私聊</span><span lang="en">Direct</span></button><button data-c="1" aria-pressed="false"><span lang="zh">群聊</span><span lang="en">Group</span></button></div>
+          <h4 id="chat-hint"></h4>
+          <div class="chips" id="chat-chips"></div>
         </div>
-        <p class="method"><span lang="zh">测试机是 8 核 16 线程、22G 内存的 Ryzen 7 8745HS。交互速度量了空载和三种压力：CPU 超订是 256 个线程烧 CPU，2000 线程是 2000 个线程每 1 毫秒醒一次，全叠加是整机压满：128 个线程烧 CPU，1000 个线程抢调度，32 个进程不停 fork，32 对线程来回切换，同时还有占内存和写盘的程序，平均负载约 830；cat 是同时开着的最简单的终端程序，当参照，空载为终端去掉按键等待后的复测值。吞吐是 50、200 个会话同时不停地跑；内存是 50、200 个会话各跑 5 轮、歇 10 秒后量的。pi 一个会话一个进程，200 个会话内存不够、开不起来，这两项是推算的：50 个会话时它已用满约 13 个 CPU 线程，10→50 个会话吞吐只从 81 涨到 117 轮/秒，200 个会话也就约 120 轮/秒；内存按 50 个会话的 3.6 GB 乘 4。万轮是一个会话连着跑 1 万轮，按当时上下文的大小分档，量每一步扣掉模型以后各家自己花的时间：跑工具、整理历史、拼请求；dsh 到不了 17 万 token 就压缩了。五家接同一个本地假模型、跑同一套工具调用，比的只是 harness 本身。</span><span lang="en">Test machine: Ryzen 7 8745HS, 8 cores / 16 threads, 22 GB RAM. Interaction speed is measured idle and under three loads: CPU ×16 is 256 threads burning CPU, 2k threads is 2,000 threads waking every millisecond, and all at once saturates the whole machine with 128 threads burning CPU, 1,000 threads fighting over the scheduler, 32 processes forking nonstop and 32 thread pairs ping-ponging, plus programs hogging memory and writing to disk, for a load average around 830; cat is the simplest terminal program, run alongside as a reference, and the idle figure is a retest after the TUI dropped its keypress wait. Throughput runs 50 and 200 sessions at once; memory is measured after 50 and 200 sessions each run 5 turns and sit idle for 10 seconds. pi runs one process per session and runs out of memory before 200, so both of its figures are estimates: at 50 sessions it already saturates about 13 CPU threads, and going from 10 to 50 sessions only lifted it from 81 to 117 turns/s, so 200 sessions lands around 120 turns/s; memory is 4× the 3.6 GB measured at 50. The 10,000-turn test runs one session nonstop and times each step by context size, minus the model: running tools, tidying history, building the request; dsh compacts before reaching 170k tokens. All five use the same local fake model and the same tool calls, so only the harness itself is measured.</span></p>
-      </section>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <!-- persona -->
-      <section class="chap" id="c-persona" data-zh="人格" data-en="Personas">
-        <header class="fh">
-          <h2><span lang="zh">创建独属于你的人格。</span><span lang="en">Create a persona that's yours alone.</span></h2>
-          <p><span lang="zh">开箱即用的记忆功能让 Agent 随你一起成长，真正认识你。</span><span lang="en">Memory works out of the box, so the agent grows with you and really gets to know you.</span></p>
-          <button class="cli"><span class="dim">$ </span><code>miyu persona</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play play-2 rv-glyph">
-          <div class="panel phone">
-            <div class="phone-h"><b id="p-name"></b></div>
-            <div class="convo" id="pconvo" aria-live="polite"></div>
-          </div>
-          <div class="side">
-            <h4><span lang="zh">选个人格</span><span lang="en">Pick a persona</span></h4>
-            <div class="chips" id="ptone"></div>
-            <h4><span lang="zh">对它说</span><span lang="en">Say</span></h4>
-            <div class="chips" id="pchips"></div>
-            <h4><span lang="zh">它记住了</span><span lang="en">It remembers</span></h4>
-            <ul class="mems" id="mems" aria-live="polite"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- preset -->
-      <section class="chap" id="c-preset" data-zh="预设" data-en="Presets">
-        <header class="fh">
-          <h2><span lang="zh">自定义预设，选择你想要的功能，关闭你不需要的一切。</span><span lang="en">Pick the features you want with presets. Switch off everything you don't.</span></h2>
-          <button class="cli"><span class="dim">$ </span><code>miyu preset</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play rv-glyph" style="min-height:0">
-          <div class="seg" role="group" aria-label="预设 / Preset" id="presets"></div>
-          <div class="ptree" id="tools"></div>
-          <span class="tiny" id="loadtxt"></span>
-        </div>
-      </section>
-
-      <!-- rendering -->
-      <section class="chap" id="c-render" data-zh="渲染" data-en="Rendering">
-        <header class="fh">
-          <h2><span lang="zh">丰富的渲染效果。</span><span lang="en">Rich rendering.</span></h2>
-          <p><span lang="zh">公式、Markdown、Mermaid、图片等丰富渲染。</span><span lang="en">Math, Markdown, Mermaid, images, and more.</span></p>
-        </header>
-        <div class="play rv-glyph" style="min-height:0">
-          <div class="stream">
-            <div class="stream-bar">
-              <div style="display:flex;gap:8px;align-items:center">
-                <div class="seg" role="group" aria-label="显示" id="rmode"><button data-v="ren" aria-pressed="true"><span lang="zh">渲染</span><span lang="en">Rendered</span></button><button data-v="src" aria-pressed="false"><span lang="zh">源码</span><span lang="en">Source</span></button></div>
-                <button class="chip mono" id="replay">↻ <span lang="zh">重播</span><span lang="en">replay</span></button>
-              </div>
-            </div>
-            <div class="stream-body" id="sbody" aria-live="off"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- shell -->
-      <section class="chap" id="c-shell" data-zh="终端集成" data-en="Shell">
-        <header class="fh">
-          <h2><span lang="zh">终端无缝集成，彻底改变终端工作流。</span><span lang="en">Lives in your shell. A new way to work in the terminal.</span></h2>
-          <button class="cli"><span class="dim">$ </span><code>miyu shellhook</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play vidplay rv-glyph">
-          <video id="shellvid" src="assets/shell.mp4" poster="assets/shell-poster.jpg" width="1086" height="718" muted loop playsinline preload="metadata" aria-label="在 fish 里直接问电脑状况，AI 在 shell 里跑命令、回答，答完把提示符还回来"></video>
-        </div>
-      </section>
-
-      <!-- colours -->
-      <section class="chap" id="c-color" data-zh="配色" data-en="Colors">
-        <header class="fh">
-          <h2><span lang="zh">配色自动切换，无缝融入桌面主题。</span><span lang="en">Colors switch on their own to match your desktop theme.</span></h2>
-          <p><span lang="zh">跟随头像或壁纸取色，深浅色跟着系统走。</span><span lang="en">Colors follow your avatar or wallpaper. Light and dark follow the system.</span></p>
-          <button class="cli" id="ui-cli"><span class="dim">$ </span><code>miyu web</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play play-2 rv-glyph">
-          <div class="side" style="gap:12px">
-          <div class="bar2">
-            <div class="seg" role="group" aria-label="界面 / UI" id="uiview">
-              <button data-v="gui" aria-pressed="true">GUI</button><button data-v="tui" aria-pressed="false">TUI</button>
-            </div>
-            <div class="seg" role="group" aria-label="明暗 / Shade" id="shade">
-              <button data-v="light" aria-pressed="true"><span lang="zh">浅色</span><span lang="en">Light</span></button><button data-v="dark" aria-pressed="false"><span lang="zh">深色</span><span lang="en">Dark</span></button>
-            </div>
-          </div>
-          <div class="app" id="app">
-            <div class="app-side" data-c="side"><b>Miyu</b><span data-c="sel"><span lang="zh">新建会话</span><span lang="en">New session</span></span><span><span lang="zh">全部会话</span><span lang="en">All sessions</span></span><span><span lang="zh">设置</span><span lang="en">Settings</span></span></div>
-            <div class="app-main">
-              <div class="m u" data-c="u"><span lang="zh">换个配色试试</span><span lang="en">Try another color scheme</span></div>
-              <div class="m" data-c="a"><span lang="zh">换好了，界面跟着一起变。</span><span lang="en">Done. The whole UI changed with it.</span></div>
-              <div class="app-in" data-c="in"><span class="tiny" style="color:inherit;opacity:.6">›</span><i data-c="send"></i></div>
-            </div>
-          </div>
-          <div class="tuim" id="tuim" hidden>
-            <div class="tm-main">
-              <div class="tm-dim"><span class="tm-dot">●</span> Context cleared</div>
-              <div class="tm-user"><span lang="zh">换个配色试试</span><span lang="en">try another color scheme</span></div>
-              <div class="tm-dim">Thought for 1s</div>
-              <div><span lang="zh">换好了，界面跟着一起变。</span><span lang="en">Done. The whole UI changed with it.</span></div>
-              <div class="tm-dim">⊡ 16:25 · deepseek-flash · 2.4s</div>
-              <div class="tm-in"><span class="tm-acc">❱</span> <span class="tm-dim">PgUp and PgDn scroll</span></div>
-              <div class="tm-status"><span class="tm-acc">⊡ Workspace</span> · <b>deepseek-flash</b> <span class="tm-dim">· max</span></div>
-            </div>
-            <div class="tm-side">
-              <div class="tm-acc">Session</div><div class="tm-dim">Preset Everything</div>
-              <div class="tm-acc">Context</div><div class="tm-dim">12.6k / 1M</div><div class="tm-bar"><i></i></div>
-              <div class="tm-acc">Usage</div><div class="tm-dim">Cache hits 98%</div>
-            </div>
-          </div>
-          </div>
-          <div class="side">
-            <h4><span lang="zh">配色</span><span lang="en">Color scheme</span></h4>
-            <div class="seg" role="group" aria-label="配色 / Scheme" id="cmode" style="align-self:flex-start"></div>
-            <div class="csrc" id="csrc"></div>
-            <div class="pal" id="pal"></div>
-            <span class="tiny" id="seed"></span>
-          </div>
-        </div>
-      </section>
-
-      <!-- messaging -->
-      <section class="chap" id="c-im" data-zh="通讯平台" data-en="Messaging">
-        <header class="fh">
-          <h2><span lang="zh">接入通讯平台，用手机也能远程对话 Agent 执行任务。</span><span lang="en">Connect your chat apps and hand the agent tasks from your phone.</span></h2>
-          <button class="cli"><span class="dim">$ </span><code>miyu im</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play play-2 rv-glyph">
-          <div class="panel phone">
-            <div class="phone-h"><div><b id="chat-title"></b> <span class="tiny" id="chat-sub"></span></div><span class="tiny" id="chat-plat"></span></div>
-            <div class="feed" id="feed" aria-live="polite"></div>
-          </div>
-          <div class="side">
-            <div class="bar2">
-              <div class="seg" role="group" aria-label="平台 / Platform" id="plat">
-                <button data-p="qq" aria-pressed="true">QQ</button><button data-p="tg" aria-pressed="false">Telegram</button>
-              </div>
-              <div class="seg" role="group" aria-label="聊天 / Chat" id="chat-tabs">
-                <button data-c="0" aria-pressed="true"><span lang="zh">私聊</span><span lang="en">Direct</span></button><button data-c="1" aria-pressed="false"><span lang="zh">群聊</span><span lang="en">Group</span></button>
-              </div>
-            </div>
-            <h4 id="chat-hint"></h4>
-            <div class="chips" id="chat-chips"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- market -->
-      <section class="chap" id="c-market" data-zh="软件市场" data-en="Market">
-        <header class="fh">
-          <h2><span lang="zh">高度可自定义，从软件市场发现更多扩展软件，或者开发你自己的。</span><span lang="en">Make it yours. Find more extensions in the market, or build your own.</span></h2>
-          <button class="cli"><span class="dim">$ </span><code>miyu pkg</code><span class="cp">copy</span></button>
-        </header>
-        <div class="play rv-glyph" style="min-height:0">
-          <p class="pkg-hint"><span lang="zh">装上看看会多出什么，再卸掉也行。</span><span lang="en">Install one to see what it adds. Remove it just as easily.</span></p>
-          <div class="pkgs">
-            <div class="pkg" data-k="ext">
-              <div class="pkg-h"><div class="ic">+</div><div><b><span lang="zh">更多扩展</span><span lang="en">More extensions</span></b><span class="desc"><span lang="zh">给 Agent 加新工具、新本事</span><span lang="en">New tools and skills for the agent</span></span></div><button class="inst"></button></div>
-              <div class="effect"><div><div class="in">
-                <div class="newtool"><span class="tiny">tools</span><code>read</code><code>write</code><code>shell</code><code class="hl">your_tool</code></div>
-              </div></div></div>
-            </div>
-            <div class="pkg" data-k="theme">
-              <div class="pkg-h"><div class="ic">Aa</div><div><b><span lang="zh">更多主题</span><span lang="en">More themes</span></b><span class="desc"><span lang="zh">换一身皮肤，终端和网页都能换</span><span lang="en">New skins for the terminal and the web</span></span></div><button class="inst"></button></div>
-              <div class="effect"><div><div class="in">
-                <div class="skins" id="skins"></div>
-              </div></div></div>
-            </div>
-            <div class="pkg" data-k="fun">
-              <div class="pkg-h"><div class="ic">:)</div><div><b><span lang="zh">更多玩法</span><span lang="en">More ways to play</span></b><span class="desc"><span lang="zh">表情包、语音、小游戏……</span><span lang="en">Stickers, voice, mini games…</span></span></div><button class="inst"></button></div>
-              <div class="effect"><div><div class="in">
-                <button class="sticker" id="sticker" aria-label="换一个 / another">(๑•̀ㅂ•́)و✧</button>
-              </div></div></div>
-            </div>
-            <div class="pkg own">
-              <div class="pkg-h"><div class="ic">{ }</div><div><b><span lang="zh">或者，开发你自己的</span><span lang="en">Or build your own</span></b><span class="desc"><span lang="zh">Python、Rust 开发包，几行就是一件工具</span><span lang="en">Python and Rust SDKs: a tool in a few lines</span></span></div><a class="inst" href="https://github.com/miyu-agent/miyu-sdk" target="_blank" rel="noopener">SDK ↗</a></div>
-              <pre class="snip"><span class="s">@ext.tool</span>("hello_greet", "Greet someone by name.", schema)
+<!-- 09 packages: real market screenshot + the SDK -->
+<section class="chap" id="c-market">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>09</b><span lang="zh">软件市场</span><span lang="en">Packages</span></p>
+      <h2><span lang="zh">高度可自定义，从软件市场发现更多扩展软件，或者开发你自己的。</span><span lang="en">Make it yours. Find more extensions in the market, or build your own.</span></h2>
+      <p><span lang="zh">Python、Rust 开发包，几行代码就是一件新工具。</span><span lang="en">Python and Rust SDKs: a few lines make a new tool.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu pkg</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame" style="--r:.5deg"><img class="t-light" src="assets/media/market-list-light.webp" width="1600" height="1176" alt="设置里的软件市场：官方和社区的扩展，点一下就能安装" loading="lazy" decoding="async"><img class="t-dark" src="assets/media/market-list-dark.webp" width="1600" height="1176" alt="设置里的软件市场：官方和社区的扩展，点一下就能安装" loading="lazy" decoding="async"></figure>
+      <pre class="snip"><span class="c"># my_ext.py</span>
+<span class="s">@ext.tool</span>("hello_greet", "Greet someone by name.", schema)
 <span class="k">def</span> greet(args, call):
     <span class="k">return</span> f"Hello, {args['name']}!"</pre>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
     </div>
+  </div>
+</section>
+
+<!-- the family: LiteMiyu and LiteMiyu Android -->
+<div class="family-h">
+  <div class="wrap">
+    <p class="kicker"><b>+</b><span lang="zh">Miyu 家族</span><span lang="en">The Miyu family</span></p>
   </div>
 </div>
 
-<footer>
-  <div class="wrap">
-    <div class="foot-row">
-      <div class="foot-cmd"><span class="dim">$ </span>miyu<span class="cur"></span></div>
-      <div class="foot-links"><a href="https://github.com/miyu-agent" target="_blank" rel="noopener">github ↗</a></div>
+<!-- 10 LiteMiyu -->
+<section class="chap fam" id="c-lite">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker big">Even More Lightweight</p>
+      <h2 class="bigname"><span class="nm">LiteMiyu</span><span class="sub"><span lang="zh">轻量到了另一个次元。</span><span lang="en">Lightweight, in another dimension.</span></span></h2>
+      <p><span lang="zh">从 Miyu 中提炼出来的 LiteMiyu 用低于 5 MB 的占用实现了功能完备且用户友好的 TUI Agent Harness。只有一个静态程序，你可以把它安装到几乎任何 POSIX 兼容的地方，例如路由器、Termux、甚至开发板。特有的应急模式完全运行于内存，不进行硬盘读写，在紧急情况下拯救你的设备。</span><span lang="en">Distilled from Miyu, LiteMiyu is a full-featured, user-friendly TUI agent harness that runs in under 5 MB. It is a single static program you can install almost anywhere POSIX-compatible: a router, Termux, even a dev board. Its rescue mode runs entirely in memory without touching the disk, so it can save your device when things go wrong.</span></p>
+      <div class="install mini">
+        <div class="install-h">
+          <div class="install-t"><b>&gt;_</b>LiteMiyu</div>
+          <div class="tabs" role="tablist" aria-label="LiteMiyu 安装方式 / Install LiteMiyu" data-cmds="lite">
+            <button role="tab" data-k="script" aria-selected="true"><span lang="zh">安装脚本</span><span lang="en">Script</span></button>
+            <button role="tab" data-k="aur" aria-selected="false">AUR</button>
+            <button role="tab" data-k="brew" aria-selected="false">Homebrew</button>
+          </div>
+        </div>
+        <div class="cmd"><code></code><button class="copybtn">copy</button></div>
+      </div>
+      <a class="more" href="https://github.com/miyu-agent/litemiyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>miyu-agent/litemiyu ↗</a>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame dark" style="--r:-.5deg"><img src="assets/media/litemiyu-chat.webp" width="1837" height="1378" alt="LiteMiyu 终端界面：对话中" loading="lazy" decoding="async"></figure>
+      <div class="devices" aria-label="能运行的设备 / Runs on">
+        <span><span lang="zh">电脑</span><span lang="en">PCs</span></span>
+        <span>Mac</span>
+        <span><span lang="zh">路由器</span><span lang="en">Routers</span></span>
+        <span>Termux</span>
+        <span><span lang="zh">开发板</span><span lang="en">Dev boards</span></span>
+      </div>
     </div>
   </div>
-  <div class="wrap fine"><span>AGPL-3.0-or-later</span><span>© 2026 miyu-agent</span></div>
+</section>
+
+<!-- 11 LiteMiyu Android (in development: the screen is a sketch, and says so) -->
+<section class="chap fam flip" id="c-phone">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker big">Manage Your Phone <span class="soon"><span lang="zh">开发中</span><span lang="en">In development</span></span></p>
+      <h2><span lang="zh">手机里的文件，交给它来管。</span><span lang="en">Let it look after the files on your phone.</span></h2>
+      <p><span lang="zh">在手机上整理文件一直是件令人头疼的事情。基于 LiteMiyu 核心开发的安卓程序可以方便管理手机。</span><span lang="en">Sorting files on a phone has always been a headache. Built on the LiteMiyu core, this Android app makes managing your phone easy.</span></p>
+      <p><span lang="zh">它不需要在手机上安装整套 Linux，占用极低，尽可能让每一部手机都能运行。</span><span lang="en">It doesn't install a whole Linux system on your phone. It stays tiny, so that as many phones as possible can run it.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="handset">
+        <div class="hs-bar"><b>LiteMiyu</b><span class="tiny"><span lang="zh">界面示意</span><span lang="en">sketch</span></span></div>
+        <div class="hs-body">
+          <p class="hs-u"><span lang="zh">把下载里上个月的截图都挪到相册的 Screenshots 文件夹</span><span lang="en">Move last month's screenshots in Downloads into the Screenshots album</span></p>
+          <p class="hs-tool"><span class="mono">$ find Download -name 'Screenshot_202611*'</span></p>
+          <p class="hs-tool"><span class="mono">$ mv … Pictures/Screenshots/</span></p>
+          <p class="hs-a"><span lang="zh">挪好了，一共 37 张，下载文件夹里没有别的截图了。</span><span lang="en">Done: 37 screenshots moved, and none are left in Downloads.</span></p>
+        </div>
+        <div class="hs-in"><span>›</span><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <nav class="foot-links">
+        <a href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/README.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/README.md"><span lang="zh">文档</span><span lang="en">Docs</span></a>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>Miyu</a>
+        <a class="gh" href="https://github.com/miyu-agent/litemiyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>LiteMiyu</a>
+      </nav>
+      <span class="tiny">AGPL-3.0-or-later · © 2026 miyu-agent</span>
+    </div>
+  </div>
 </footer>
 
+
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="大图 / Full size">
+  <img id="lb-img" alt="">
+  <div class="lb-bar">
+    <button id="lb-prev" aria-label="上一张 / Previous">←</button>
+    <span class="tiny" id="lb-cap"></span>
+    <button id="lb-next" aria-label="下一张 / Next">→</button>
+    <button id="lb-close" aria-label="关闭 / Close">esc ✕</button>
+  </div>
+</dialog>
+
+<!-- intro only: the glyph disc and the typed command; both leave once the page is up -->
+<canvas id="disc" aria-hidden="true"></canvas>
+<div class="bootline" id="bootline" aria-hidden="true"><span class="p">$ </span><span id="boottxt"></span><i class="cur"></i></div>
+
+
 <script>
+window.MIYU_MASK="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////4AAAAAAAAAAAAAAAAAAAAAAAAAAAD////////8AAAAAAAAAAAAAAAAAAAAAAAAAAB//////////AAAAAAAAAAAAAAAAAAAAAAAAAA///////////AAAAAAAAAAAAAAAAAAAAAAAAAf///////////gAAAAAAAAAAAAAAAAAAAAAAAP////////////gAAAAAAAAAAAAAAAAAAAAAAD/////////////wAAAAAAAAAAAAAAAAAAAAAA//////////////wAAAAAAAAAAAAAAAAAAAAAP//////////////wAAAAAAAAAAAAAAAAAAAAD///////////////wAAAAAAAAAAAAAAAAAAAA////////////////gAAAAAAAAAAAAAAAAAAAP////////////////gAAAAAAAAAAAAAAAAAAD/////////////h///gAAAAAAAAAAAAAAAAAAf////////////8D///AAAAAAAAAAAAAAAAAAH/////////////z////AAAAAAAAAAAAAAAAAB/////////////+f///+AAAAAAAAAAAAAAAAAP/////////////58f//8AAAAAAAAAAAAAAAAB//////////////Hg///8AAAAAAAAAAAAAAAAf/////////////weB///4AAAAAAAAAAAAAAAD/n///////////+H4D///wAAAAAAAAAAAAAAA/8P///////////4/AH///gAAAAAAAAAAAAAAH/gf///////////nwAP///gAAAAAAAAAAAAAA/+gf//////////+eAA////AAAAAAAAAAAAAAH//g///////////x4AB///+AAAAAAAAAAAAAB//+B//////////8HgAD///8AAAAAAAAAAAAAP///H//////////x8AAP///4AAAAAAAAAAAAB//3+H/////////+PgAAf///wAAAAAAAAAAAAP/8f4P/////////5+AAA////gAAAAAAAAAAAB//gPgf/////////n4AAD////AAAAAAAAAAAAP/+A/x/////////+fAAAH///+AAAAAAAAAAAB//wB/H////wAf//w4AAAf///8AAAAAAAAAAAP//AB8H///w/gH/+PAAAB////4AAAAAAAAAAB//8AH8P//4f/8D/x+AAAD////wB/8AAAAAAAP//wAP4//+P//+D/P4AAAP////h//4AAAAAAB//+AAPj//j//AAB8+AAAA/////f//wAAAAAAP//4AA+H/4/+AAAARwAAAB////+AD/AAAAAAB///AAD+P/H8AAAAAPAAAAH///8AAD8AAAAAAP//8AAH8f48AAAAAB+AAAAf//+AAAPgAAAAAB///wAAHx/GAAAAAAPwAAAAf//gAAA+AAAAAAH///AAAfH4AAAAAAA+AAAAAf/4AAADwAAAAAA///8AAB/PAAAAAAADwAAAAA//AAAAPgAAAAAH///gAAD+QAAAAAAAPAAAAAB/wAAAA+AAAAAA///+AAAD4AAAAAAAA8AAAACH+AAAAD8AAAAAH///wAAAPAAAAAAAAPgAAAAMPwAAAAPgAAAAAf///AAAAYAAAAAAAB8AAAAAw+AAAAA+AAAAAD///8AAAAAAAAAAAAPwAAAADjwAAAAHwAAAAAf///4AAAAAAAAAAAA/AAAAAOOAAAAAeAAAAAD////gAAAAAAAAAAAD8AAAAA8wAAAAB8AAAAAP///8AAPgAAAAAAAAHgAAAAD2AAAAAHwAAAAB////wAB/AAAAAAAAAeAAAAAP/AAAAAfAAAAAP////AAP/AAAAAAAADwAAAAAf+AAAAD8AAAAA////8AB/EAAAAAAAAPAAAAABP8AAAAPgAAAAH////4APwAMAAAAAAA+AAAAAAf4AAAA8AAAAA/////wA8AAcAAAAAAD8AAAAAA/wAAADwAAAAD////+AHgAA4AAAAAAH+AAAAIDAAAAAPAAAAAf////gA8AAfwAAAAAAD/AAABgEAAAAB8AAAAB////4ADgAAPgAAAAAAP/gAAEAYAAAAPwAAAAP///+AAYAAAOAAAAAAAb/wABwAgAAAA+AAAAA////wABADAAcAAAAAAAP/8AeADAAAADwAAAAH///8AAMAYAA4AAAAAAAf///wAOAAAAPIAAAA////gABgDgABgAAAAAAAD///wAYAAAB+gAAAD///8AAEAOAADAAAAAAAAHf/+ABwAAAPzAAAAf///gAAgBgAAGAAAAAAAAA/8wAHgAAA/OAAAB///4AAAAGAAAIAAAAAAAABHnAAPAAADx4AAAP///gAAAAwAAAQAAAAAAAAAM4AA+AAAPPwAAA////wAAACAAAAAAAAAAAAAAHAAD8AAB+fAAAD//+fgAgAQAAAAAAAAAAAAAA8AAH4AAP5+AAAf//x/gEABAAAAAAAAAAAAAADgAAf4AB/P4AAB///A+AgAIAAAAAAAAAAAAAAeAAB5wAHx/wAAP///z+EAAAAAAAAAAAAAAAADwAAHzwAfP/AAA////H8wAAAAAAAAAAAAAAAAeAAAPDgB8/+AAH///+H+AAAAAAAAQAAAAAAAB4AAA8DgPz/4AAf////fwAAAAAAABAAAAAAAAPAAAD4Hh+f/wAB////8/AAAAAAAACAAAAAAAB8AAAPgH/x//AAP////44AAAAAAAAMAAAAAAAHgAAAfAP/f/8AA/////5AAAAAAAAAYAAAAAAA+AAAB8AP8//4AD/////gAAAAAAAABgAAAAAAHwAAAFwAPh//gAf/////CAAAAAAAADAAAAAAAeAAAAXgAAD//AB/////8AAAAAAAAAOAAAAAAD4AAABuAAAH/8AH/////gAAAAAAAAAYAAAAAAfAAAAG8AAAP/wA/////+IAAAAAAAABwAAAAAB8AAAAJwAAAP/gD/////xgAAAAAAAADAAAAAAPgAAAAnAAAAf+AP////+MAAAAAAAAAOAAAAAA+AAAACeAAAA/4A/////5wAAAgAAAAA4AAAAAHwAAAAI4AAAB/gH/////HAAACAAAAABwAAAAAfAAAAAzwAAAD/Af////44AAAIAAAAAHAAAAAD4AAAABPAAAAH8B/////ngAAAgAAAAAOAAAAAPgAAAAEcAAAAPwH////8cAAACAAAAAA4AAAAA+AAAAAR4AAAAfg/////zwAAAMAAAAADgAAAAD4AAAABHgAAAB+D////+fAAAAwAAAAAHAAAAAPgAAAAEPAAAAD4P////x4AAADAAAAAAcAAAAA/wAAAAY8AAAAHg/////PgAAAMAAAAAAwAAAAD/gAAABj4AAAAfD////5+AAAA4AAAAADgAACAH/AAAAGHgAAAA8f////nwAAAHgAAAAAOAAAIAP/gAAAIeAAAADx////8/AAAAPAAAAAAYAAAQAD/AAAAh8AAAAfH////z8AAAA8AACAABwAABgAP+AAACHwAAAP8f///+fwAAAD4AAMAADAAAGAAf/gAAIPgAAB/Z////5+AAAAPgAAQAAMAAAcAAH/AAAw+AAAP5n////v4AAAA/AABgAA4AAA4AAf+gADD8AAD/Of///8/gAAAD8AAHAABgAADwAAb/AAMP4AAfh5////z+AAAAHoAAOAAGAAAPgAAP+QAwfgAD+fv////fwQAAAegAA4AAMAAAfAAAf/gDB/AA/z+////9/BAAAB5EABwAAwAAB+AAAH/8MH8AH4f7////n8EAAAHgIAHwAFAAAH8AAAf//wP4Afn/////+fwwAAAOAwAPgAUAAAf4AAAD//A/gP8//////5/CAAAA4BgA/ABYAAA/gAAAH/8D/B/H//////n4IAAABwHAByAGgAAD+AAAAD/gP+H4//////+fhgAAAHAOADgAOAAAPAAAAHgcAf5/v//////9+GAAAAMAcAOAA4AAE4AAAAPgAB/nw///////34YAAAA4B4AcADgAATAAAAA/gAH//P///////fBgAAABgDwAwAOAABsAAAAD+AAL/5///////+8OAMAAGAGABgA4AAGAAAAAP8AAv8P////////w4AwAAMAMADADwAAIACAAA/wACf5/////////DgDAAAQAYAGAPAAAgAMAAL/AAE//////////8OAMAAAgAgAEA0AACAAwAAv8AAT//////////w4AwAABABAAADAAAIADgAG/wABn/////////+bwDgAAAAAAAAMAAAgAOAAb/AACP/////////5vAOAAAAAAAAAwAACAAwADn8AAMf/////////mcA4AAQAAAAADAAAIADgAOfwAA4/////////+Z4DwABgAAAAAOAAAgAOAB5/AABx/////////53gPAADAAAAAAwAACAAwAHn+AAHD/////////nOA+gAPAAAAADAAAAAHAA+f4AAeH////////+e8D5AA8AAAAAIAAAAAcAD9/gAA8P///f////99wP0Aj4AAAAAgAAAADwAvz+AAD4f//9/////3zg/ID/4AAAACAAAAAeAF/P4AAH4///n/////f3B+wH/gAAAAYAAAAB4A38/gAAfx//+f////+/gH9AP+AAAABAAAAAPAG/z/AAA/j//5/////7/4P8Af4AAAAEAAAAB4A3/H8AAD/H//n/////3/w/wB/AAAAAAAAAAPAG/8fwAAH+P/+f/////v/D/AP8AAAAAAAAAD8A3/5/AAAf8f/4///////+H4A/gAAAAAEAAAHgG//n8AAA/4//j///////8PgD4AAAAAAQAAAEgX/+PwAAD/x/8P///////8eAPgAAAAACAAAAOB//4/gAAH/j/w////////9wA+AAAAAAYAAAAwf//j+AAAf/P/D/////////AD8AAAAABBAAABD///H4AAA/+f8H////////4AP4AAAAAMEAAAGf//8fgAAB/4/wf////////iA/wAAAABgQAAAQP//w+AAAH/z+B////////+YD/gAAAAEBAAAAAH//D4AAAP/n4H////////xAP/AAAAAgEAAAD8H/+HgAAAf+PgP///////+MA/+AAAAEAwAAAP+P/4eAAAA/88A////////4wH/4AAAAADAAAA/+f/g8AAAD/7wD////////HAf/wAAAAAMAAAD/8//DwAAAH/nAH///////84B//gAAAAAwAAAN/7/8HAAAAP+cAf///////jgH//AAAAABAQAA5/3/wcIAAAf9gB///////8eAf//AAAAAEBAAB7///gwgAAA/2AD///////jwB//8AAAAAAEAAH///+DCAACB/YAP//////+fAH//4AAAAAAQAAf///8AIAAMD9AA///////z8AP//gAAAOABgAB////wAwAAYHwAB//////+fgA//+wAAB8AGAAH////gDAABwPAAH//////z+AD//7wAAf4AYAAf///+AMAADgcAAf/////+fwAP//vgAH/wBgAA////8AwAAPAwAA//////z/AA//+/AB//AGAAD////wDgAAeDAAD/////8f4AD//z+Af/+AcAAP////gOAAB4MAAH/////j/AAH//P8P//4BwAA/////A4AADwAAAf////8/8AAf/8/////gDAAB////8DgAAPAAAA/////H/gAJ//z////+AMAAH////4PAAA+AAAD////4/+AAn//P////4AwAAf////g8AAB4AAAP///+P/wACP/8/////ADgAA////+DwAAHgAAAf///x/+AAM//j////8GOAAD////4PAAAeAAAB///+P/4AAz/+P////wYYAAP////g+AAB4AAAD///h//AADH/4/////BhgAAeP//+D4AAHgAAAP//8P/8AAOf/D////8GHAAAAf//wPgAAeAAAAf//h//gAA4/8f////gQMAAAB///A/AAA4AAAB//8P/8AADz/j////yBAwAAAH//8D8AADAAAAD//h//wAAPH+P///8IMDgAAAP//wHwAAMAAAAH/4P/+EAA+Px////ggwGAAAA//+CfgAAgAAAAf/h//wgAD4/H///4CDAcAAAD//4J+AAGAAAAA/8P//CAAPx4////AIMAwAAAP//gn8AAQAAAAD/g//4YAA/jj///4AAwBAAAB//+GfwAAAAAAAH8H//BAAD/Mf//+ABDAGAAAB//4Z/gAAAAAAAPg//8MAAP+B///4AMMAMAAAH//Bj+AAAAAAAA8D//gwAA/8P///gAwwAQAAAP/8PP8AAAAAAABwf/8HAAD/x///8gHDABgAAA//w8/wAAAAAAACB//wYAAP+D///2AcEADAAAD/+Dz/gAAAAAAAAP/+DgAA/xn//+cAAQAEAAAD/4fH+AAAAAAAAA//4OAAD/PH//jwABgAIAAAH/h8f4AAAAAAAAH//B4AAP5/P/8OAAGAAAAAAP+H4/gAAAAAAAAf/4HAAA/H/P8B4AAIAAAAAAfw/j/AAAAAAAAB//g8AAB5//+AFgAAwAAAAAAfD+H8AAAAAAAAH/8DwAAGb//wADBgBAAAAAAAcP8PwAAAAAAAAf/wPAAAT///AAPOAGAAAAAAAh/wfAAAAAAAAA/+B8AAB///4AD/4AMAAAAAAAH/gcAAAAAAAAB/4HwAAH///gB//wAYAAAAAAA//AAAAAAAAAAD/geAAAf//8AP//AAgAAAAMAD/+AAAAAAAAAAH+B4AAA///gA//8ABgAAAD+AP/8AAAAAAAAAAPwPgAAD//+AP//wADAAAAP/h//4AAAAAAAAAAfA+AAAP//wD///gACAAAB/+H//4AAAAAAAAAA8D4AAA///Af//+AAAAAAH/4///AAAAAAAAAABwPgQAB//4H/f/4AAAAAA//j//4AAAAAAAAAADA+DAAH//g/5//wAAAAAH/8f//AAAAAAAAAAAED4MAAf/+P+Pv/AAAAAA//x//4AAAAAAAAAAAIPgwAB//x/x8/+AAAAAH//P//AAAAAAAAAAAAA+DAAD//P8Pz/4AAAAA//4//4AAAAAAAAAAAAD8MAAP/8/h+P4AAAAAD//n//AAAAAAAAAAAAAHw4AAf/x4P4/gAAAAAf/+f/4AAAAAAAAAAAAAfBgAB//HB/D+AAAAAD//x/+AAAAAAAAAAAAAB+GAAD/wAP8P4AAAAAP//P/wAAAAAAAAAAAAAD4cAAP+AB/g/gAAAAB//4/+AAAAAAAAAAAAAAHxwAAfwAH+D/AAAAAP//n/gAAAAAAAAAAAAAAPHgAC/AA/wf8AAAAB//8f8AAAAAAAAAAAAAAAOOAAN4AH/B/wAAAAH//z/AAAAAAAAAAAAAAAAc8AAfAA/4H/AAAAA//+P4AAAAAAAAAAAAAAAATwAB8AH/gf8AAAAD//5+AAAAAAAAAAAAAAAAAngADgA/8B/4AAAAf//HwAAAAAAAAAAAAAAAAAPAAOAD/wH/gAAAD//8cAAAAAAAAAAAAAAAAAAeAAYAf+Af+AAAAP//hAAAAAAAAAAAAAAAAAAA4ABAD/4B/4AAAB//8AAAAAAAAAAAAAAAAAAAA4AAAH/AH/gAAAP//gAAAAAAAAAAAAAAAAAAAAwAAAP8Af/AAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAfgB/4AAAH//AAAAAAAAAAAAAAAAAAAAAAAAAA+AH+AAAA//wAAAAAAAAAAAAAAAAAAAAAAAAADwA/wAAAH/8AAAAAAAAAAAAAAAAAAAAAAAAAAHAD/AAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAA=";
+/* OS logos: Simple Icons 11.14.0 (CC0), 24×24 paths */
+window.OS_ICONS={"debian": "M13.88 12.685c-.4 0 .08.2.601.28.14-.1.27-.22.39-.33a3.001 3.001 0 01-.99.05m2.14-.53c.23-.33.4-.69.47-1.06-.06.27-.2.5-.33.73-.75.47-.07-.27 0-.56-.8 1.01-.11.6-.14.89m.781-2.05c.05-.721-.14-.501-.2-.221.07.04.13.5.2.22M12.38.31c.2.04.45.07.42.12.23-.05.28-.1-.43-.12m.43.12l-.15.03.14-.01V.43m6.633 9.944c.02.64-.2.95-.38 1.5l-.35.181c-.28.54.03.35-.17.78-.44.39-1.34 1.22-1.62 1.301-.201 0 .14-.25.19-.34-.591.4-.481.6-1.371.85l-.03-.06c-2.221 1.04-5.303-1.02-5.253-3.842-.03.17-.07.13-.12.2a3.551 3.552 0 012.001-3.501 3.361 3.362 0 013.732.48 3.341 3.342 0 00-2.721-1.3c-1.18.01-2.281.76-2.651 1.57-.6.38-.67 1.47-.93 1.661-.361 2.601.66 3.722 2.38 5.042.27.19.08.21.12.35a4.702 4.702 0 01-1.53-1.16c.23.33.47.66.8.91-.55-.18-1.27-1.3-1.48-1.35.93 1.66 3.78 2.921 5.261 2.3a6.203 6.203 0 01-2.33-.28c-.33-.16-.77-.51-.7-.57a5.802 5.803 0 005.902-.84c.44-.35.93-.94 1.07-.95-.2.32.04.16-.12.44.44-.72-.2-.3.46-1.24l.24.33c-.09-.6.74-1.321.66-2.262.19-.3.2.3 0 .97.29-.74.08-.85.15-1.46.08.2.18.42.23.63-.18-.7.2-1.2.28-1.6-.09-.05-.28.3-.32-.53 0-.37.1-.2.14-.28-.08-.05-.26-.32-.38-.861.08-.13.22.33.34.34-.08-.42-.2-.75-.2-1.08-.34-.68-.12.1-.4-.3-.34-1.091.3-.25.34-.74.54.77.84 1.96.981 2.46-.1-.6-.28-1.2-.49-1.76.16.07-.26-1.241.21-.37A7.823 7.824 0 0017.702 1.6c.18.17.42.39.33.42-.75-.45-.62-.48-.73-.67-.61-.25-.65.02-1.06 0C15.082.73 14.862.8 13.8.4l.05.23c-.77-.25-.9.1-1.73 0-.05-.04.27-.14.53-.18-.741.1-.701-.14-1.431.03.17-.13.36-.21.55-.32-.6.04-1.44.35-1.18.07C9.6.68 7.847 1.3 6.867 2.22L6.838 2c-.45.54-1.96 1.611-2.08 2.311l-.131.03c-.23.4-.38.85-.57 1.261-.3.52-.45.2-.4.28-.6 1.22-.9 2.251-1.16 3.102.18.27 0 1.65.07 2.76-.3 5.463 3.84 10.776 8.363 12.006.67.23 1.65.23 2.49.25-.99-.28-1.12-.15-2.08-.49-.7-.32-.85-.7-1.34-1.13l.2.35c-.971-.34-.57-.42-1.361-.67l.21-.27c-.31-.03-.83-.53-.97-.81l-.34.01c-.41-.501-.63-.871-.61-1.161l-.111.2c-.13-.21-1.52-1.901-.8-1.511-.13-.12-.31-.2-.5-.55l.14-.17c-.35-.44-.64-1.02-.62-1.2.2.24.32.3.45.33-.88-2.172-.93-.12-1.601-2.202l.15-.02c-.1-.16-.18-.34-.26-.51l.06-.6c-.63-.74-.18-3.102-.09-4.402.07-.54.53-1.1.88-1.981l-.21-.04c.4-.71 2.341-2.872 3.241-2.761.43-.55-.09 0-.18-.14.96-.991 1.26-.7 1.901-.88.7-.401-.6.16-.27-.151 1.2-.3.85-.7 2.421-.85.16.1-.39.14-.52.26 1-.49 3.151-.37 4.562.27 1.63.77 3.461 3.011 3.531 5.132l.08.02c-.04.85.13 1.821-.17 2.711l.2-.42M9.54 13.236l-.05.28c.26.35.47.73.8 1.01-.24-.47-.42-.66-.75-1.3m.62-.02c-.14-.15-.22-.34-.31-.52.08.32.26.6.43.88l-.12-.36m10.945-2.382l-.07.15c-.1.76-.34 1.511-.69 2.212.4-.73.65-1.541.75-2.362M12.45.12c.27-.1.66-.05.95-.12-.37.03-.74.05-1.1.1l.15.02M3.006 5.142c.07.57-.43.8.11.42.3-.66-.11-.18-.1-.42m-.64 2.661c.12-.39.15-.62.2-.84-.35.44-.17.53-.2.83", "ubuntu": "M17.61.455a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zM12.92.8C8.923.777 5.137 2.941 3.148 6.451a4.5 4.5 0 0 1 .26-.007 4.92 4.92 0 0 1 2.585.737A8.316 8.316 0 0 1 12.688 3.6 4.944 4.944 0 0 1 13.723.834 11.008 11.008 0 0 0 12.92.8zm9.226 4.994a4.915 4.915 0 0 1-1.918 2.246 8.36 8.36 0 0 1-.273 8.303 4.89 4.89 0 0 1 1.632 2.54 11.156 11.156 0 0 0 .559-13.089zM3.41 7.932A3.41 3.41 0 0 0 0 11.342a3.41 3.41 0 0 0 3.41 3.409 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zm2.027 7.866a4.908 4.908 0 0 1-2.915.358 11.1 11.1 0 0 0 7.991 6.698 11.234 11.234 0 0 0 2.422.249 4.879 4.879 0 0 1-.999-2.85 8.484 8.484 0 0 1-.836-.136 8.304 8.304 0 0 1-5.663-4.32zm11.405.928a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41z", "fedora": "M12.001 0C5.376 0 .008 5.369.004 11.992H.002v9.287h.002A2.726 2.726 0 0 0 2.73 24h9.275c6.626-.004 11.993-5.372 11.993-11.997C23.998 5.375 18.628 0 12 0zm2.431 4.94c2.015 0 3.917 1.543 3.917 3.671 0 .197.001.395-.03.619a1.002 1.002 0 0 1-1.137.893 1.002 1.002 0 0 1-.842-1.175 2.61 2.61 0 0 0 .013-.337c0-1.207-.987-1.672-1.92-1.672-.934 0-1.775.784-1.777 1.672.016 1.027 0 2.046 0 3.07l1.732-.012c1.352-.028 1.368 2.009.016 1.998l-1.748.013c-.004.826.006.677.002 1.093 0 0 .015 1.01-.016 1.776-.209 2.25-2.124 4.046-4.424 4.046-2.438 0-4.448-1.993-4.448-4.437.073-2.515 2.078-4.492 4.603-4.469l1.409-.01v1.996l-1.409.013h-.007c-1.388.04-2.577.984-2.6 2.47a2.438 2.438 0 0 0 2.452 2.439c1.356 0 2.441-.987 2.441-2.437l-.001-7.557c0-.14.005-.252.02-.407.23-1.848 1.883-3.256 3.754-3.256z", "opensuse": "M10.724 0a12 12 0 0 0-9.448 4.623c1.464.391 2.5.727 2.81.832.005-.19.037-1.893.037-1.893s.004-.04.025-.06c.026-.026.065-.018.065-.018.385.056 8.602 1.274 12.066 3.292.427.25.638.517.902.786.958.99 2.223 5.108 2.359 5.957.005.033-.036.07-.054.083a5.177 5.177 0 0 1-.313.228c-.82.55-2.708 1.872-5.13 1.656-2.176-.193-5.018-1.44-8.445-3.699.336.79.668 1.58 1 2.371.497.258 5.287 2.7 7.651 2.651 1.904-.04 3.941-.968 4.756-1.458 0 0 .179-.108.257-.048.085.066.061.167.041.27-.05.234-.164.66-.242.863l-.065.165c-.093.25-.183.482-.356.625-.48.436-1.246.784-2.446 1.305-1.855.812-4.865 1.328-7.66 1.31-1.001-.022-1.968-.133-2.817-.232-1.743-.197-3.161-.357-4.026.269A12 12 0 0 0 10.724 24a12 12 0 0 0 12-12 12 12 0 0 0-12-12zM13.4 6.963a3.503 3.503 0 0 0-2.521.942 3.498 3.498 0 0 0-1.114 2.449 3.528 3.528 0 0 0 3.39 3.64 3.48 3.48 0 0 0 2.524-.946 3.504 3.504 0 0 0 1.114-2.446 3.527 3.527 0 0 0-3.393-3.64zm-.03 1.035a2.458 2.458 0 0 1 2.368 2.539 2.43 2.43 0 0 1-.774 1.706 2.456 2.456 0 0 1-1.762.659 2.461 2.461 0 0 1-2.364-2.542c.02-.655.3-1.26.777-1.707a2.419 2.419 0 0 1 1.756-.655zm.402 1.23c-.602 0-1.087.325-1.087.727 0 .4.485.725 1.087.725.6 0 1.088-.326 1.088-.725 0-.402-.487-.726-1.088-.726Z", "archlinux": "M11.39.605C10.376 3.092 9.764 4.72 8.635 7.132c.693.734 1.543 1.589 2.923 2.554-1.484-.61-2.496-1.224-3.252-1.86C6.86 10.842 4.596 15.138 0 23.395c3.612-2.085 6.412-3.37 9.021-3.862a6.61 6.61 0 01-.171-1.547l.003-.115c.058-2.315 1.261-4.095 2.687-3.973 1.426.12 2.534 2.096 2.478 4.409a6.52 6.52 0 01-.146 1.243c2.58.505 5.352 1.787 8.914 3.844-.702-1.293-1.33-2.459-1.929-3.57-.943-.73-1.926-1.682-3.933-2.713 1.38.359 2.367.772 3.137 1.234-6.09-11.334-6.582-12.84-8.67-17.74zM22.898 21.36v-.623h-.234v-.084h.562v.084h-.234v.623h.331v-.707h.142l.167.5.034.107a2.26 2.26 0 01.038-.114l.17-.493H24v.707h-.091v-.593l-.206.593h-.084l-.205-.602v.602h-.091", "apple": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701", "linux": "M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z", "github": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", "windows": "M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"};
+
+/* 首屏原型的脚本：语言、桌面版下载菜单、终端版安装页签、两张预览图互换、开场动画、滚动联动。
+   开场：打出「$ miyu」→ 字符画圆盘从圆心一圈圈解码 → 圆盘缩小飞进左上角 logo，同时主界面淡入。
+   圆盘只在开场出现，结束后隐藏、停止绘制，不再响应鼠标。 */
 (() => {
+'use strict';
 const root = document.documentElement;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SYMS = '{}[]<>/\\=+*#$%&;:?!~^|01';
 const rnd = s => s[(Math.random() * s.length) | 0];
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const press = (group, el) => group.forEach(b => b.setAttribute('aria-pressed', String(b === el)));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const L = o => o[lang];
-let lang = 'zh';
-const onLang = [];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ICONS = window.OS_ICONS || {};
+const icon = (k, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k] || ''}"/></svg>`;
+$$('path[data-icon]').forEach(p => p.setAttribute('d', ICONS[p.dataset.icon] || ''));
 
-/* ================= reveal on scroll: headings decode, panels shed a layer of glyphs ================= */
+/* ---------- colors ---------- */
+const col = {};
+function readColors(){ const cs = getComputedStyle(root); for (const k of ['ink', 'mute', 'faint', 'paper']) col[k] = cs.getPropertyValue('--' + k).trim(); }
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+
+/* ---------- language ---------- */
+const langBtns = $$('.nav .seg button');
+const onLang = [];
+function setLang(l, chosen){
+  root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en';
+  langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  $$('[data-href-en]').forEach(a => { if (!a.dataset.hrefZh) a.dataset.hrefZh = a.getAttribute('href'); a.href = l === 'en' ? a.dataset.hrefEn : a.dataset.hrefZh; });
+  if (chosen) { try { localStorage.setItem('miyu-lang-chosen', l); } catch (e) {} }
+  onLang.forEach(f => f());
+  document.dispatchEvent(new Event('miyu:lang'));
+}
+langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
+/* ---------- the visitor's system ---------- */
+const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
+const os = /win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux';
+const OS_NAME = { linux: 'Linux', macos: 'macOS', windows: 'Windows' }, OS_ICON = { linux: 'linux', macos: 'apple', windows: 'windows' };
+$$('[data-os-name]').forEach(e => { e.textContent = OS_NAME[os]; });
+$('#dl-os-icon').setAttribute('d', ICONS[OS_ICON[os]] || '');
+
+/* ---------- desktop download ----------
+   Release assets: miyu-agent-desktop-<ver>-<os>-<arch>.<ext>. macOS ships Apple silicon only, Windows x86_64 only,
+   Linux both arches in three package formats. A browser reports "Linux" but not the distro, so on Linux the
+   button opens the menu instead of guessing; a distro word in the UA, when there is one, only marks a row.
+   正式版：VER 由 build.py 在生成页面时从最新发行版填进来。 */
+const VER = '2026.11.0-rc.8';
+const asset = (o, arch, ext) => `https://github.com/miyu-agent/miyu/releases/download/v${VER}/miyu-agent-desktop-${VER}-${o}-${arch}.${ext}`;
+const rawUA = navigator.userAgent;
+let arch = /aarch64|arm64|armv8/i.test(rawUA) ? 'aarch64' : 'x86_64';
+const distro = /ubuntu|debian|mint|pop!?_os|elementary|deepin|kali/i.test(rawUA) ? 'deb' : /fedora|suse|red ?hat|centos|rocky|alma/i.test(rawUA) ? 'rpm' : /arch|manjaro|endeavour|cachyos/i.test(rawUA) ? 'pkg.tar.zst' : '';
+const dl = $('#dl'), dlMain = $('#dl-main'), dlMore = $('#dl-more'), menu = $('#dl-menu');
+const t2 = (zh, en) => `<span lang="zh">${zh}</span><span lang="en">${en}</span>`;
+const LINUX = [
+  ['deb', ['debian', 'ubuntu'], 'Debian / Ubuntu', 'Debian / Ubuntu'],
+  ['rpm', ['fedora', 'opensuse'], 'Fedora / openSUSE', 'Fedora / openSUSE'],
+  ['pkg.tar.zst', ['archlinux'], 'Arch Linux', 'Arch Linux'],
+];
+function menuHTML(){
+  const linux = `<h4>${icon('linux')}Linux<span class="sub">${t2('选你的发行版', 'pick your distro')}</span><span class="arch" role="group" aria-label="CPU">${['x86_64', 'aarch64'].map(a => `<button data-arch="${a}" aria-pressed="${a === arch}">${a}</button>`).join('')}</span></h4>`
+    + LINUX.map(([ext, icons, zh, en]) => `<a href="${asset('linux', arch, ext)}">${icon(icons[0])}${t2(zh, en)}${ext === distro ? `<span class="hint">${t2('可能是你的', 'likely yours')}</span>` : ''}<small>.${ext}</small></a>`).join('');
+  const mac = `<h4>${icon('apple')}macOS</h4><a href="${asset('macos', 'aarch64', 'dmg')}">${t2('Apple 芯片（M1 及以后）', 'Apple silicon (M1 and later)')}<small>.dmg</small></a>`;
+  const win = `<h4>${icon('windows')}Windows</h4><a href="${asset('windows', 'x86_64', 'msi')}">Windows 10 / 11 · x64<small>.msi</small></a>`;
+  const groups = os === 'linux' ? [linux, mac, win] : os === 'macos' ? [mac, win, linux] : [win, mac, linux];
+  return groups.join('<hr>') + `<hr><a class="all" href="https://github.com/miyu-agent/miyu/releases">${t2('全部版本和单独的组件', 'All releases and components')}<small>↗</small></a>`;
+}
+function openMenu(trigger){
+  menu.innerHTML = menuHTML(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true');
+  menu.querySelectorAll('.arch button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); arch = b.dataset.arch; openMenu(trigger); }));
+}
+function closeMenu(){ menu.hidden = true; dlMain.setAttribute('aria-expanded', 'false'); dlMore.setAttribute('aria-expanded', 'false'); }
+const toggle = trigger => e => { e.preventDefault(); e.stopPropagation(); menu.hidden ? openMenu(trigger) : closeMenu(); };
+if (os === 'linux'){
+  dl.classList.add('ask'); dlMain.setAttribute('aria-haspopup', 'true'); dlMain.setAttribute('aria-expanded', 'false');
+  dlMain.addEventListener('click', toggle(dlMain));
+} else {
+  dlMain.href = os === 'macos' ? asset('macos', 'aarch64', 'dmg') : asset('windows', 'x86_64', 'msi');
+  dlMore.addEventListener('click', toggle(dlMore));
+}
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden){ closeMenu(); (os === 'linux' ? dlMain : dlMore).focus(); } });
+
+/* ---------- terminal edition: one-liners ---------- */
+const CMDS = {
+  script: 'curl -fsSL https://shorin.xyz/miyusetup | sh',
+  win: '& ([scriptblock]::Create((irm https://shorin.xyz/miyusetupforwindows)))',
+  aur: 'paru -S miyu-agent',
+  brew: 'brew install miyu-agent/tap/miyu-agent',
+};
+const tabs = $$('.copy .tabs button'), cmd = $('#cmd');
+function pick(k){ tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); cmd.textContent = CMDS[k]; cmd.classList.toggle('ps', k === 'win'); cmd.scrollLeft = 0; }
+tabs.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+pick(os === 'windows' ? 'win' : 'script');
+$('#copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(cmd.textContent); b.textContent = 'copied'; }
+  catch (err) { getSelection().selectAllChildren(cmd); b.textContent = 'ctrl+c'; }
+  setTimeout(() => { b.textContent = 'copy'; }, 1600);
+});
+
+/* ---------- two previews: click (or Enter on) the one behind to bring it forward ---------- */
+const shots = $$('.shot-wrap');
+let swapT = 0;
+function swap(){
+  root.classList.add('swapping'); clearTimeout(swapT);
+  shots.forEach(s => {
+    const front = s.classList.contains('back');
+    s.classList.toggle('front', front); s.classList.toggle('back', !front);
+    s.tabIndex = front ? -1 : 0;
+    if (front){ s.removeAttribute('role'); s.removeAttribute('aria-label'); }
+    else { s.setAttribute('role', 'button'); s.setAttribute('aria-label', s.dataset.k === 'tui' ? '切到终端界面 / Show the terminal UI' : '切到网页界面 / Show the web UI'); }
+  });
+  swapT = setTimeout(() => root.classList.remove('swapping'), 750);
+}
+shots.forEach(s => {
+  s.addEventListener('click', () => { if (s.classList.contains('back') && !playing) swap(); });
+  s.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && s.classList.contains('back')){ e.preventDefault(); swap(); } });
+});
+
+/* ---------- glyph disc (intro only) ---------- */
+// 220×220, one bit a cell: the old black-disc logo (src/make_mask.sh)
+const N = 220, raw = atob(window.MIYU_MASK), bits = new Uint8Array(N * N);
+for (let i = 0; i < N * N; i++) bits[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+const cv = $('#disc'), ctx = cv.getContext('2d');
+const COLS = 72;
+const D = { S: 0, cw: 0, chh: 0, rows: 0, cells: [], anim: null, on: false, hold: true };
+const introSize = () => Math.round(Math.min(innerHeight * .62, innerWidth * .86, 540));
+
+function setFont(){ ctx.font = `500 ${(D.cw * 1.32).toFixed(2)}px "Martian Mono", ui-monospace, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
+function layoutDisc(){
+  const S = introSize(), dpr = Math.min(2, devicePixelRatio || 1);
+  D.S = S; cv.style.width = cv.style.height = S + 'px';
+  cv.width = S * dpr; cv.height = S * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  D.cw = S / COLS; D.chh = D.cw * 1.5;
+  const rows = Math.floor(S / D.chh), oy = (S - rows * D.chh) / 2; D.rows = rows;
+  D.cells = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++){
+    let s = 0;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++){
+      const u = Math.min(N - 1, ((x + (i + .5) / 3) / COLS * N) | 0), v = Math.min(N - 1, (((oy + (y + (j + .5) / 3) * D.chh) / S) * N) | 0);
+      s += bits[v * N + u];
+    }
+    const cov = s / 9, kind = cov >= .5 ? 2 : cov > .12 ? 1 : 0;
+    const px = (x + .5) * D.cw, py = oy + (y + .5) * D.chh, dx = px / S - .5, dy = py / S - .5;
+    if (kind === 0 && dx * dx + dy * dy >= .25) continue;
+    D.cells.push({ x, y, px, py, kind, r: Math.hypot(dx, dy) * 2, base: kind === 2 ? 'miyu'[(x + y * 3) % 4] : '·', g: rnd(SYMS), heat: 0, a0: 0, a1: 0 });
+  }
+  setFont();
+  if (D.anim) D.anim.end = plan();
+}
+// decode from the centre outwards: each cell scrambles for a moment, then settles on its letter
+function plan(){
+  let end = 0;
+  for (const c of D.cells){ c.a0 = c.r * 850 + Math.random() * 140; c.a1 = c.a0 + 260 + Math.random() * 300; if (c.kind > 0) end = Math.max(end, c.a1); }
+  return end + 80;
+}
+function playDisc(){ return new Promise(resolve => { D.hold = false; D.anim = { t0: performance.now(), end: plan(), resolve }; }); }
+function finishDisc(){ D.hold = false; if (!D.anim) return; const r = D.anim.resolve; D.anim = null; r(); }
+function draw(now){
+  if (!D.on) return;
+  requestAnimationFrame(draw);
+  ctx.clearRect(0, 0, D.S, D.S);
+  if (D.hold || !D.S) return;
+  const A = D.anim, t = A ? now - A.t0 : Infinity;
+  if (A && t > A.end) finishDisc();
+  for (const c of D.cells){
+    let ch, a = 1, color = col.ink;
+    if (t < c.a0) continue;
+    if (t < c.a1){ if (Math.random() < .3) c.g = rnd(SYMS); ch = c.g; color = col.faint; a = c.kind === 0 ? .7 : 1; }
+    else if (c.kind === 0) continue;
+    else { ch = c.base; if (c.kind === 1) a = .4; }
+    ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillText(ch, c.px, c.py);
+  }
+  ctx.globalAlpha = 1;
+}
+function discCenter(){ cv.style.transform = `translate(${(innerWidth - D.S) / 2}px,${innerHeight * .48 - D.S / 2}px)`; }
+// fly into the nav logo; the logo image fades in underneath as the glyphs fade out
+function discToLogo(){
+  const r = $('#brand-logo').getBoundingClientRect(), k = r.width / D.S;
+  cv.style.transform = `translate(${r.left}px,${r.top}px) scale(${k})`;
+}
+function stopDisc(){ D.on = false; D.anim = null; cv.style.transform = ''; }
+
+/* ---------- intro ---------- */
+let playing = false, skipped = false;
+const timers = [];
+const wait = ms => new Promise(r => timers.push(setTimeout(r, ms)));
+const bootline = $('#bootline');
+const SKIP_EVENTS = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+
+async function typeCommand(){
+  bootline.style.top = Math.max(12, innerHeight * .48 - D.S / 2 - 46) + 'px';
+  bootline.classList.add('on');
+  await wait(380); if (skipped) return;
+  const txt = $('#boottxt');
+  for (const ch of 'miyu'){ txt.textContent += ch; await wait(85 + Math.random() * 50); if (skipped) return; }
+  await wait(300);
+}
+async function intro(){
+  if (!root.classList.contains('pre')){ done(); return; }
+  playing = true;
+  SKIP_EVENTS.forEach(ev => addEventListener(ev, skip, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', onHidden);
+  layoutDisc(); discCenter(); D.on = true; requestAnimationFrame(draw);
+  // wait for the mono font so the glyphs come out in the right face (but never long)
+  await Promise.race([document.fonts.ready, wait(700)]); setFont(); if (skipped) return;
+  await wait(60); if (skipped) return;
+  await typeCommand(); if (skipped) return;
+  await playDisc(); if (skipped) return;
+  await wait(260); if (skipped) return;
+  root.classList.add('flying'); bootline.classList.remove('on');
+  void root.offsetWidth; discToLogo();   // the disc leaves first ...
+  await wait(380); if (skipped) return;
+  root.classList.remove('pre');          // ... then nav, copy and previews come in behind it
+  await wait(700); if (skipped) return;
+  root.classList.remove('flying'); stopDisc();
+  await wait(700); if (skipped) return;
+  done();
+}
+function onHidden(){ if (document.hidden) skip(); }
+function skip(e){
+  if (!playing || skipped) return;
+  if (e && e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+  skipped = true; timers.forEach(clearTimeout); finishDisc(); stopDisc();
+  root.classList.add('instant'); root.classList.remove('pre', 'flying'); bootline.classList.remove('on');
+  void root.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant')));
+  done();
+}
+function done(){
+  playing = false; root.classList.add('settled');
+  SKIP_EVENTS.forEach(ev => removeEventListener(ev, skip, { capture: true }));
+  document.removeEventListener('visibilitychange', onHidden);
+  try { sessionStorage.setItem('miyu-intro-seen', '1'); } catch (e) {}
+}
+addEventListener('resize', () => { if (playing && root.classList.contains('pre')){ layoutDisc(); discCenter(); } });
+document.fonts.ready.then(() => { if (D.on) setFont(); });
+
+/* ---------- scroll: the previews straighten and drift apart, the next section fades in ---------- */
+let sTick = false;
+addEventListener('scroll', () => {
+  if (sTick) return; sTick = true;
+  requestAnimationFrame(() => { sTick = false; root.style.setProperty('--sp', clamp(scrollY / 320, 0, 1).toFixed(4)); });
+}, { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .2 });
+$$('.fadein').forEach(el => io.observe(el));
+
+setLang(root.dataset.lang === 'en' ? 'en' : 'zh');
+if (reduce) root.classList.remove('pre');
+intro();
+})();
+
+/* 首屏以下各板块的脚本：入场（标题解码、画面升起）、复制命令、预设、通讯平台、视频按需播放、首屏截图的大图。 */
+(() => {
+'use strict';
+const root = document.documentElement;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GL = '{}[]<>/\\=+*#$%&;:?!~^|01';
-const revealers = [], initiallyShown = [];
-/* a heading's text lives in one span per clause, so a narrow column breaks it at the comma, not mid-word */
+const rnd = s => s[(Math.random() * s.length) | 0];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lang = () => root.dataset.lang === 'en' ? 'en' : 'zh';
+const L = o => o[lang()];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const onLang = [];
+const press = (all, b) => all.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+const tx = v => typeof v === 'string' ? v : L(v);
+document.addEventListener('miyu:lang', () => onLang.forEach(f => f()));
+
+/* ---------- reveal: headings decode once, the text follows, visuals rise and settle ---------- */
+// a heading lives in one span per clause, so a narrow column breaks at the comma rather than mid-word
 function clauses(s){
   if (s._ph) return s._ph;
-  const final = s.dataset.final = s.textContent;
-  s.textContent = '';
+  const final = s.textContent; s.textContent = '';
   return s._ph = final.split(/(?<=，)/).map(t => { const e = document.createElement('span'); e.className = 'ph'; e.textContent = t; s.appendChild(e); return { e, t: [...t] }; });
 }
-function scramble(el){
-  el.querySelectorAll('[lang]').forEach(s => {
+function decode(h){
+  h.querySelectorAll('[lang]').forEach(s => {
     const ph = clauses(s), n = ph.reduce((a, p) => a + p.t.length, 0), t0 = performance.now(), dur = 700;
     let k = 0;
-    ph.forEach(p => p.at = p.t.map(() => 80 + (k++ / n) * dur * .7 + Math.random() * dur * .3));
+    ph.forEach(p => { p.at = p.t.map(() => 80 + (k++ / n) * dur * .7 + Math.random() * dur * .3); });
     (function tick(now){
       const t = now - t0; let done = true;
       ph.forEach(p => { p.e.textContent = p.t.map((c, i) => { if (t >= p.at[i] || c === ' ') return c; done = false; return rnd(GL); }).join(''); });
@@ -742,145 +1135,41 @@ function scramble(el){
     })(t0);
   });
 }
-$$('.chap h2 [lang]').forEach(clauses);
-function glyphWipe(el){
-  const r = el.getBoundingClientRect(), W = r.width, H = r.height; if (!W || !H) return;
-  const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
-  c.className = 'gw'; c.width = W * dpr; c.height = H * dpr; el.appendChild(c);
-  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cs = getComputedStyle(root), bg = cs.getPropertyValue('--card').trim(), dim = cs.getPropertyValue('--faint').trim(), hi = cs.getPropertyValue('--ink').trim();
-  const cw = 11, ch = 18, cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), cells = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push({ i, j, t: (j / rows) * 700 + Math.random() * 500, g: rnd(GL) });
-  x.font = '500 12px "Martian Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const t0 = performance.now();
-  (function tick(now){
-    const t = now - t0; x.clearRect(0, 0, W, H); let live = 0;
-    for (const k of cells){
-      if (t > k.t + 140) continue; live++;
-      if (t < k.t){ x.fillStyle = bg; x.fillRect(k.i * cw, k.j * ch, cw, ch); }
-      if (t > k.t - 260){ if (Math.random() < .35) k.g = rnd(GL); x.fillStyle = t > k.t ? hi : dim; x.fillText(k.g, k.i * cw + cw / 2, k.j * ch + ch / 2); }
-    }
-    if (live) requestAnimationFrame(tick); else c.remove();
-  })(t0);
-}
+$$('.chap-t h2').forEach(h => h.querySelectorAll('[lang]').forEach(clauses));
 if (!reduce){
   root.classList.add('js');
-  const targets = $$('.rv-left,.rv-right,.rv-glyph,.chap h2');
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    io.unobserve(e.target); show(e.target);
-  }), { rootMargin: '0px 0px -38% 0px' });
-  function show(el){
-    if (el.classList.contains('rv-glyph')) glyphWipe(el);
-    if (el.tagName === 'H2'){ scramble(el); el.parentElement.querySelectorAll(':scope > p, :scope > .cli').forEach(x => x.classList.remove('pre')); }
-    el.classList.remove('pre');
-    revealers.forEach(f => f(el));
-  }
-  targets.forEach(el => {
-    if (el.getBoundingClientRect().top < innerHeight * .62){ initiallyShown.push(el); return; }
-    el.classList.add('pre'); io.observe(el);
-    if (el.tagName === 'H2') el.parentElement.querySelectorAll(':scope > p, :scope > .cli').forEach(x => x.classList.add('pre'));
+    e.target.classList.add('in'); io.unobserve(e.target);
+    const h = e.target.querySelector(':scope > h2'); if (h) decode(h);
+  }), { threshold: .18, rootMargin: '0px 0px -8% 0px' });
+  $$('.rise,.chap-t').forEach(el => io.observe(el));
+}
+
+/* ---------- copy a command ---------- */
+$$('.cli').forEach(b => b.addEventListener('click', async () => {
+  const cp = b.querySelector('.cp');
+  try { await navigator.clipboard.writeText(b.querySelector('code').textContent); cp.textContent = 'copied'; }
+  catch (e) { getSelection().selectAllChildren(b.querySelector('code')); cp.textContent = 'ctrl+c'; }
+  setTimeout(() => { cp.textContent = 'copy'; }, 1600);
+}));
+
+/* ---------- LiteMiyu install tabs ---------- */
+const LITE = { script: 'curl -fsSL https://shorin.xyz/litemiyusetup | sh', aur: 'paru -S litemiyu-bin', brew: 'brew install miyu-agent/tap/litemiyu' };
+$$('.tabs[data-cmds="lite"]').forEach(tabs => {
+  const box = tabs.closest('.install'), code = box.querySelector('code'), btns = [...tabs.querySelectorAll('button')];
+  const pick = k => { btns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); code.textContent = LITE[k]; code.scrollLeft = 0; };
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('script');
+  box.querySelector('.copybtn').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'copied'; }
+    catch (err) { getSelection().selectAllChildren(code); b.textContent = 'ctrl+c'; }
+    setTimeout(() => { b.textContent = 'copy'; }, 1600);
   });
-}
-
-/* screens: rise into place once */
-const screens = $('#screens');
-if (reduce) screens.classList.add('in');
-else new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ screens.classList.add('in'); o.disconnect(); } }), { rootMargin: '0px 0px -12% 0px' }).observe(screens);
-
-/* screenshots: swipe / arrows through a carousel, neighbours peek in; the centred one opens full size */
-const SHOTS = [
-  { k: 'web-use', cap: { zh: '网页 · 对话中', en: 'Web · in a session' } },
-  { k: 'tui-use', cap: { zh: '终端 · 对话中', en: 'TUI · in a session' } },
-  { k: 'web-new', cap: { zh: '网页 · 新会话', en: 'Web · new session' } },
-  { k: 'tui-new', cap: { zh: '终端 · 新会话', en: 'TUI · new session' } },
-  { k: 'web-settings', cap: { zh: '网页 · 设置', en: 'Web · settings' } },
-];
-const reel = $('#reel');
-reel.innerHTML = SHOTS.map((s, i) => `<button class="slide" data-i="${i}"><img src="assets/${s.k}.webp" alt="" draggable="false" decoding="async"${i > 1 ? ' loading="lazy"' : ''}></button>`).join('');
-const slides = $$('#reel .slide');
-let shot = 0;
-// 第 i 张居中时 reel 该滚到哪：照它和第一张的距离算（offsetLeft 是相对 .tilt 的，不是相对 reel 的，宽屏上差出半屏）
-const shotAt = i => slides[i].offsetLeft - slides[0].offsetLeft;
-function markShot(i){
-  shot = i;
-  slides.forEach((s, j) => { s.classList.toggle('on', j === i); s.setAttribute('aria-label', L(SHOTS[j].cap)); });
-  $('#shot-cap').textContent = `${L(SHOTS[i].cap)} · ${i + 1}/${SHOTS.length}`;
-}
-function goShot(i, smooth = true){
-  i = Math.max(0, Math.min(SHOTS.length - 1, i));
-  reel.scrollTo({ left: shotAt(i), behavior: smooth && !reduce ? 'smooth' : 'auto' });
-  markShot(i);
-}
-let scrollT = 0;
-reel.addEventListener('scroll', () => {
-  cancelAnimationFrame(scrollT);
-  scrollT = requestAnimationFrame(() => {
-    let best = 0, d = Infinity;
-    slides.forEach((s, j) => { const dj = Math.abs(shotAt(j) - reel.scrollLeft); if (dj < d){ d = dj; best = j; } });
-    if (best !== shot) markShot(best);
-  });
-}, { passive: true });
-// mouse drag (touch and trackpads scroll natively)
-let drag = null;
-reel.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = { x: e.clientX, l: reel.scrollLeft, from: shot, moved: false }; });
-addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x;
-  if (!drag.moved && Math.abs(dx) > 5){ drag.moved = true; reel.classList.add('drag'); }
-  if (drag.moved) reel.scrollLeft = drag.l - dx;
 });
-addEventListener('pointerup', e => {
-  if (!drag) return;
-  const { moved, from } = drag, dx = e.clientX - drag.x; drag = null;
-  if (!moved) return;
-  reel.classList.remove('drag');
-  // the nearest slide wins; a short flick still moves one over
-  goShot(shot === from && Math.abs(dx) > 60 ? shot + (dx < 0 ? 1 : -1) : shot);
-  reel.dataset.justDragged = '1'; setTimeout(() => delete reel.dataset.justDragged, 0);
-});
-reel.addEventListener('click', e => {
-  if (reel.dataset.justDragged) return;
-  const b = e.target.closest('.slide'); if (!b) return;
-  const i = +b.dataset.i;
-  if (i === shot){ lbShow(i); lb.showModal(); } else goShot(i);
-});
-reel.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft'){ e.preventDefault(); goShot(shot - 1); slides[shot].focus({ preventScroll: true }); }
-  if (e.key === 'ArrowRight'){ e.preventDefault(); goShot(shot + 1); slides[shot].focus({ preventScroll: true }); }
-});
-$('#shot-prev').addEventListener('click', () => goShot(shot - 1));
-$('#shot-next').addEventListener('click', () => goShot(shot + 1));
-markShot(0); onLang.push(() => markShot(shot));
-new ResizeObserver(() => goShot(shot, false)).observe(reel);
-const lb = $('#lightbox'), lbImg = $('#lb-img');
-let lbI = 0;
-function lbShow(i){ lbI = (i + SHOTS.length) % SHOTS.length; const s = SHOTS[lbI]; lbImg.src = `assets/${s.k}.webp`; lbImg.alt = L(s.cap); $('#lb-cap').textContent = `${L(s.cap)} · ${lbI + 1}/${SHOTS.length}`; }
-lb.addEventListener('close', () => goShot(lbI, false));
-$('#lb-prev').addEventListener('click', () => lbShow(lbI - 1));
-$('#lb-next').addEventListener('click', () => lbShow(lbI + 1));
-$('#lb-close').addEventListener('click', () => lb.close());
-lbImg.addEventListener('click', () => lb.close());
-lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') lbShow(lbI - 1); if (e.key === 'ArrowRight') lbShow(lbI + 1); });
-onLang.push(() => { if (lb.open) lbShow(lbI); });
 
-/* page light + lit card borders follow the pointer */
-if (matchMedia('(pointer: fine)').matches){
-  addEventListener('pointermove', e => { root.style.setProperty('--gx', e.clientX + 'px'); root.style.setProperty('--gy', e.clientY + 'px'); }, { passive: true });
-  $$('.play').forEach(pl => pl.addEventListener('pointermove', e => { const r = pl.getBoundingClientRect(); pl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); pl.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
-}
-
-/* chapter rail */
-const chaps = $$('.chap'), rail = $('#rail');
-function renderRail(){ rail.innerHTML = chaps.map(c => `<a href="#${c.id}" data-for="${c.id}">${esc(c.dataset[lang])}</a>`).join(''); markRail(); }
-let current = '';
-function markRail(){ rail.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.for === current)); }
-const railIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ current = e.target.id; markRail(); } }), { rootMargin: '-45% 0px -50% 0px' });
-chaps.forEach(c => railIO.observe(c));
-onLang.push(renderRail);
-
-/* ================= lightweight chart ================= */
+/* ---------- 01 lightweight: idle memory / CPU against other harnesses (November data until the new round is in) ---------- */
 const RUNS = [
   { n: 'Miyu', mem: 11.3, cpu: 0.04, me: 1 },
   { n: 'codex', mem: 48.7, cpu: 0.71 },
@@ -913,11 +1202,11 @@ function growBars(){
 const mBtns = $$('#metric button');
 mBtns.forEach(b => b.addEventListener('click', () => { metric = b.dataset.m; press(mBtns, b); renderChart(); }));
 onLang.push(renderChart);
-revealers.push(el => { if (el.closest('#c-light') && !chartShown){ chartShown = true; growBars(); } });
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ o.disconnect(); chartShown = true; growBars(); } }), { threshold: .3 }).observe(bars);
 let chartW = 0;
 new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== chartW){ chartW = w; renderChart(); } }).observe(bars);
 
-/* ================= extreme load: five harnesses, same fake model and standard turn =================
+/* ---------- 02 under load: five harnesses, same fake model and standard turn ----------
    line charts over load level; null = no data, 'x' = never came up, { v, est } = estimate */
 const EST = { zh: '内存不足 · 推算', en: 'out of memory · est.' };
 const DOWN = { zh: '没起来', en: 'didn’t start' };
@@ -955,12 +1244,12 @@ function lineChart(m, W){
   const need = Math.max(...Object.entries(m.ser).map(([k, v]) => textW(endTxt(k, v), k === 'Miyu')), textW(tx(EST)));
   const L = 34, Rg = Math.min(Math.ceil(need * 1.05) + 18, W * .5), T = 16, B = 30, pw = W - L - Rg, ph = H - T - B;
   const inset = n > 2 ? 12 : 0;
-  const xl = m.xs && m.x.reduce((w, x) => w + textW(x[lang]) * 1.1 + 16, 0) > pw - 2 * inset ? m.xs : m.x;
+  const xl = m.xs && m.x.reduce((w, x) => w + textW(x[lang()]) * 1.1 + 16, 0) > pw - 2 * inset ? m.xs : m.x;
   const X = i => L + (n === 1 ? pw / 2 : inset + i * (pw - 2 * inset) / (n - 1));
   const lg = Math.log10, Y = v => T + ph * (1 - (m.y.log ? (lg(v) - lg(m.y.min)) / (lg(m.y.max) - lg(m.y.min)) : (v - m.y.min) / (m.y.max - m.y.min)));
   const tick = v => m.y.log && v >= 1000 ? v / 1000 + 'k' : v;
   let g = `<g class="grid">${m.y.ticks.map(v => `<line x1="${L}" x2="${L + pw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tk" x="${L - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${tick(v)}</text>`).join('')}`;
-  g += xl.map((x, i) => `<text class="tk" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${inset || n === 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${esc(x[lang])}</text>`).join('') + '</g>';
+  g += xl.map((x, i) => `<text class="tk" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${inset || n === 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${esc(x[lang()])}</text>`).join('') + '</g>';
   const labs = [];
   const sers = Object.entries(m.ser).map(([name, vals]) => {
     const pts = vals.map((v, i) => v == null || v === 'x' ? null : { i, x: X(i), y: Y(v.v ?? v), v: v.v ?? v, est: !!v.est });
@@ -991,13 +1280,13 @@ function lineChart(m, W){
     const lab = `<text class="lab" x="${lx}" y="${(l.y + 3.5).toFixed(1)}">${esc(sr.name === m.ref ? `${sr.name} ${tx(REF)}` : sr.name)} ${esc(l.txt)}${l.note ? `<tspan class="nt" x="${lx}" dy="12">${esc(tx(EST))}</tspan>` : ''}</text>`;
     return `<g class="ser${sr.name === 'Miyu' ? ' me' : sr.name === m.ref ? ' ref' : ''}" data-s="${esc(sr.name)}"><g class="plot">${sr.body}</g><g class="labs">${lead}${lab}</g></g>`;
   }).join('');
-  return `<svg class="lc${duelShown ? ' shown' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.t[lang])}">${g}${out}</svg>`;
+  return `<svg class="lc${duelShown ? ' shown' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.t[lang()])}">${g}${out}</svg>`;
 }
 function renderDuel(){
   const box = $('#duel');
-  if (!box.children.length || box.dataset.lang !== lang){
-    box.dataset.lang = lang;
-    box.innerHTML = DUEL.map((m, i) => `<div class="mt"><h4>${esc(m.t[lang])}<small>${esc(m.s[lang])}</small></h4><div class="lcw" data-i="${i}"></div></div>`).join('');
+  if (!box.children.length || box.dataset.lang !== lang()){
+    box.dataset.lang = lang();
+    box.innerHTML = DUEL.map((m, i) => `<div class="mt"><h4>${esc(m.t[lang()])}<small>${esc(m.s[lang()])}</small></h4><div class="lcw" data-i="${i}"></div></div>`).join('');
   }
   $$('#duel .lcw').forEach(w => { const W = Math.round(w.clientWidth); if (W && +w.dataset.w !== W){ w.dataset.w = W; w.innerHTML = lineChart(DUEL[+w.dataset.i], W); } });
 }
@@ -1010,88 +1299,13 @@ $('#duel').addEventListener('pointerover', e => {
 });
 $('#duel').addEventListener('pointerleave', () => $$('#duel .lc').forEach(sv => { sv.classList.remove('hl'); sv.querySelectorAll('.ser.on').forEach(x => x.classList.remove('on')); }), true);
 onLang.push(renderDuel);
-revealers.push(el => { if (el.closest('#c-stress') && !duelShown){ duelShown = true; growDuel(); } });
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ o.disconnect(); duelShown = true; growDuel(); } }), { threshold: .2 }).observe($('#duel'));
 new ResizeObserver(renderDuel).observe($('#duel'));
 // label widths are measured in the web font, so redraw once it has loaded
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { $$('#duel .lcw').forEach(w => delete w.dataset.w); renderDuel(); growDuel(); }).catch(() => {});
 
-/* ================= shell recording ================= */
-const vid = $('#shellvid');
-if (reduce) vid.controls = true;
-else new IntersectionObserver(es => { es[0].isIntersecting ? vid.play().catch(() => { vid.controls = true; }) : vid.pause(); }, { threshold: .3 }).observe(vid);
 
-/* ================= personas: pick one, talk, and it remembers; switch away and back and it still knows ================= */
-const TONES = [
-  ['eng', { zh: '软件工程师', en: 'Software engineer' }],
-  ['friend', { zh: '温柔的朋友', en: 'Gentle friend' }],
-  ['cat', { zh: '猫娘', en: 'Catgirl' }],
-];
-const PSAY = [
-  { q: { zh: '我平时用 fish，命令别写成 bash 的', en: "I use fish. Don't give me bash syntax" },
-    mem: ['feedback', { zh: '写命令用 fish 语法，不用 bash', en: 'Write commands in fish syntax, not bash' }],
-    r: { eng: { zh: '好。以后命令都按 fish 写，比如用 set -x，不用 export。', en: 'Got it. Fish from now on: set -x, not export.' },
-         friend: { zh: '记下啦，以后给你的命令都用 fish 的写法。', en: "Noted. I'll write everything the fish way for you." },
-         cat: { zh: '知道了喵，以后只写 fish 的命令喵！', en: 'Got it, nya. Only fish commands from now on, nya!' } } },
-  { q: { zh: '我在写一个叫 tern 的终端小工具', en: "I'm building a little terminal tool called tern" },
-    mem: ['user', { zh: '在写终端小工具 tern', en: 'Building a terminal tool called tern' }],
-    r: { eng: { zh: '用什么语言？卡住了直接贴代码和报错。', en: 'Which language? If you get stuck, paste the code and the error.' },
-         friend: { zh: '听起来好有意思！写到哪一步了？', en: 'That sounds fun! How far along are you?' },
-         cat: { zh: '终端小工具！写好了给咱玩玩喵。', en: 'A terminal tool! Let me play with it when it is done, nya.' } } },
-  { q: { zh: '周六要考日语 N2，有点紧张', en: 'Japanese N2 exam on Saturday. A bit nervous' },
-    mem: ['episode', { zh: '11-15 周六考日语 N2', en: 'Japanese N2 exam on Sat, Nov 15' }],
-    r: { eng: { zh: '还有几天。每天一套真题，错题当天过一遍。', en: 'A few days left. One past paper a day, and go over the mistakes the same day.' },
-         friend: { zh: '紧张很正常，你准备了这么久，没问题的。', en: "Nerves are normal. You've prepared for ages, you'll be fine." },
-         cat: { zh: '加油喵！考完咱请你吃小鱼干喵！', en: 'You got this, nya! Fish snacks on me after, nya!' } } },
-];
-const PHELLO = {
-  episode: { eng: { zh: '早。周六的 N2 准备得怎么样？今天要不要过一遍语法？', en: 'Morning. How is N2 prep going? Want to run through grammar today?' },
-             friend: { zh: '早呀，离 N2 又近一天了，今天感觉怎么样？', en: 'Morning! One day closer to N2. How are you feeling?' },
-             cat: { zh: '早喵！N2 复习得怎么样了喵？', en: 'Morning, nya! How is N2 study going, nya?' } },
-  user: { eng: { zh: '早。tern 今天接着写哪一块？', en: 'Morning. Which part of tern are we on today?' },
-          friend: { zh: '早呀，tern 写得顺利吗？', en: 'Morning! Is tern going well?' },
-          cat: { zh: '早喵！tern 今天写到哪里了喵？', en: 'Morning, nya! Where is tern at today, nya?' } },
-  feedback: { eng: { zh: '早。今天跑什么？命令照旧按 fish 写。', en: 'Morning. What are we running? Fish syntax, as usual.' },
-              friend: { zh: '早呀，今天想做点什么？命令还是给你写 fish 的。', en: "Morning! What's on today? Commands stay fish for you." },
-              cat: { zh: '早喵！今天的命令也都写 fish 的喵～', en: 'Morning, nya! Fish commands again today, nya~' } },
-  none: { eng: { zh: '在。今天做什么？', en: 'Here. What are we doing today?' },
-          friend: { zh: '你好呀，今天过得怎么样？', en: 'Hi there, how is your day going?' },
-          cat: { zh: '喵，在的！', en: 'Nya, here!' } },
-};
-let tone = 'eng', pBusy = false;
-const pMem = { eng: [], friend: [], cat: [] };   // memory is kept per persona
-const pconvo = $('#pconvo');
-const pName = () => TONES.find(t => t[0] === tone)[1][lang];
-function renderPersona(){
-  $('#p-name').textContent = pName();
-  $('#ptone').innerHTML = TONES.map(([k, nm]) => `<button class="chip${k === tone ? ' on' : ''}" data-k="${k}">${esc(nm[lang])}</button>`).join('');
-  $('#ptone').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { if (pBusy || b.dataset.k === tone) return; tone = b.dataset.k; renderPersona(); pGreet(); }));
-  $('#pchips').innerHTML = PSAY.map((s, i) => `<button class="chip" data-i="${i}">${esc(s.q[lang])}</button>`).join('');
-  $('#pchips').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => say(+b.dataset.i)));
-  renderMems();
-}
-function renderMems(fresh = -1){
-  const m = pMem[tone];
-  $('#mems').innerHTML = m.length ? m.map(i => `<li${i === fresh ? ' class="new"' : ''}>${esc(PSAY[i].mem[1][lang])}</li>`).join('')
-    : `<li class="empty">${L({ zh: '还什么都没记。', en: 'Nothing yet.' })}</li>`;
-}
-const pBot = t => `<div class="bubble a">${esc(t)}</div>`;
-function pGreet(){
-  const kinds = pMem[tone].map(i => PSAY[i].mem[0]);
-  const k = ['episode', 'user', 'feedback'].find(x => kinds.includes(x)) || 'none';
-  pconvo.innerHTML = pBot(PHELLO[k][tone][lang]);
-}
-async function say(i){
-  if (pBusy) return; pBusy = true;
-  pconvo.insertAdjacentHTML('beforeend', `<div class="bubble u">${esc(PSAY[i].q[lang])}</div>`);
-  await sleep(reduce ? 0 : 550);
-  pconvo.insertAdjacentHTML('beforeend', pBot(PSAY[i].r[tone][lang]));
-  while (pconvo.children.length > 7) pconvo.firstElementChild.remove();
-  if (!pMem[tone].includes(i)){ pMem[tone].push(i); renderMems(i); }
-  pBusy = false;
-}
-onLang.push(() => { renderPersona(); pGreet(); });
-
-/* ================= presets: the real four, grouped the way the settings tree groups them ================= */
+/* ---------- presets: the real four, grouped the way the settings tree groups them ---------- */
 const GROUPS = [
   ['base', { zh: '基础系统', en: 'Base system' }, [['read', '读文件', 'Read files'], ['write', '新建文件', 'Write files'], ['edit', '编辑文件', 'Edit files'], ['grep', '搜内容', 'Search contents'], ['shell', '运行命令', 'Run commands'], ['subagent', '子代理', 'Subagents']]],
   ['tasks', { zh: '任务和定时', en: 'Tasks and schedules' }, [['todowrite', '待办清单', 'To-do list'], ['cron_create', '定时任务', 'Scheduled tasks']]],
@@ -1106,177 +1320,28 @@ const PRESETS = [
   ['none', { zh: '无功能', en: 'Nothing' }, []],
 ];
 let pre = 'dev', on = new Set(PRESETS[1][2]);
-function renderPreset(){
-  $('#presets').innerHTML = PRESETS.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === pre}">${esc(n[lang])}</button>`).join('')
+function renderPreset(focusSel){
+  $('#presets').innerHTML = PRESETS.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === pre}">${esc(L(n))}</button>`).join('')
     + `<button data-k="custom" aria-pressed="${pre === 'custom'}">${L({ zh: '自定义', en: 'Custom' })}</button>`;
   $('#presets').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     const p = PRESETS.find(x => x[0] === b.dataset.k); pre = b.dataset.k; if (p) on = new Set(p[2]); renderPreset();
   }));
   $('#tools').innerHTML = GROUPS.map(([g, gn, ts]) => {
     const n = ts.filter(t => on.has(t[0])).length, st = n === ts.length ? 'true' : n ? 'mixed' : 'false';
-    return `<div class="grp"><div class="grp-h"><span>${esc(gn[lang])}</span><button class="tg" role="switch" data-g="${g}" aria-checked="${st}" aria-label="${esc(gn[lang])}"></button></div><div class="tools">`
-      + ts.map(([k, zh, en]) => `<div class="tool"><span>${esc(lang === 'zh' ? zh : en)}</span><button class="tg" role="switch" data-k="${k}" aria-checked="${on.has(k)}" aria-label="${esc(lang === 'zh' ? zh : en)}"></button></div>`).join('') + '</div></div>';
+    return `<div class="grp"><div class="grp-h"><span>${esc(L(gn))}</span><button class="tg" role="switch" data-g="${g}" aria-checked="${st}" aria-label="${esc(L(gn))}"></button></div><div class="tools">`
+      + ts.map(([k, zh, en]) => `<div class="tool"><span>${esc(lang() === 'zh' ? zh : en)}</span><button class="tg" role="switch" data-k="${k}" aria-checked="${on.has(k)}" aria-label="${esc(lang() === 'zh' ? zh : en)}"></button></div>`).join('') + '</div></div>';
   }).join('');
   $('#tools').querySelectorAll('.tg').forEach(t => t.addEventListener('click', () => {
     if (t.dataset.g){ const ts = GROUPS.find(g => g[0] === t.dataset.g)[2].map(x => x[0]), all = ts.every(k => on.has(k)); ts.forEach(k => all ? on.delete(k) : on.add(k)); }
     else { const k = t.dataset.k; on.has(k) ? on.delete(k) : on.add(k); }
-    pre = 'custom'; renderPreset();
-    $(`#tools .tg[data-${t.dataset.g ? 'g' : 'k'}="${t.dataset.g || t.dataset.k}"]`).focus();
+    pre = 'custom'; renderPreset(`#tools .tg[data-${t.dataset.g ? 'g' : 'k'}="${t.dataset.g || t.dataset.k}"]`);
   }));
-  $('#loadtxt').textContent = L({ zh: `开了 ${on.size} / ${ALL.length} 项 · 关掉的不进提示词，模型看不到，也不占上下文`, en: `${on.size} / ${ALL.length} on · what's off never reaches the prompt, so it costs no context` });
+  $('#loadtxt').textContent = L({ zh: `开了 ${on.size} / ${ALL.length} 项`, en: `${on.size} / ${ALL.length} on` });
+  if (focusSel) $(focusSel).focus();
 }
-onLang.push(renderPreset);
+renderPreset(); onLang.push(() => renderPreset());
 
-/* ================= rendering: markdown streams in; tables, math and diagrams are drawn once their block closes ================= */
-const BLOCKS = [
-  { prose: 1, src: { zh: '## 本周进展', en: '## This week' }, html: { zh: '<h5>本周进展</h5>', en: '<h5>This week</h5>' } },
-  { prose: 1, src: { zh: '**完成**：输入框支持粘贴图片；**修复**：滚动抖动', en: '**Done**: paste images into the input; **Fixed**: scroll jitter' },
-    html: { zh: '<p><b>完成</b>：输入框支持粘贴图片；<b>修复</b>：滚动抖动</p>', en: '<p><b>Done</b>: paste images into the input; <b>Fixed</b>: scroll jitter</p>' } },
-  { src: { zh: '| 模块 | 进度 |\n|------|------|\n| 终端 | 90%  |\n| 网页 | 75%  |', en: '| part | progress |\n|------|----------|\n| tui  | 90%      |\n| web  | 75%      |' },
-    html: { zh: '<table><tr><th>模块</th><th>进度</th></tr><tr><td>终端</td><td><span class="pbar"><i style="width:90%"></i></span>90%</td></tr><tr><td>网页</td><td><span class="pbar"><i style="width:75%"></i></span>75%</td></tr></table>',
-            en: '<table><tr><th>part</th><th>progress</th></tr><tr><td>tui</td><td><span class="pbar"><i style="width:90%"></i></span>90%</td></tr><tr><td>web</td><td><span class="pbar"><i style="width:75%"></i></span>75%</td></tr></table>' } },
-  { src: { zh: '$$ e^{i\\pi} + 1 = 0 $$', en: '$$ e^{i\\pi} + 1 = 0 $$' }, html: { zh: '<div class="math">e<sup>iπ</sup> + 1 = 0</div>', en: '<div class="math">e<sup>iπ</sup> + 1 = 0</div>' } },
-  { src: { zh: '```mermaid\ngraph LR; 想法 --> 写码 --> 上线\n```', en: '```mermaid\ngraph LR; idea --> code --> ship\n```' },
-    html: { zh: flow(['想法', '写码', '上线']), en: flow(['idea', 'code', 'ship']) } },
-  { prose: 1, src: { zh: '```rust\nfn main() { println!("hi, miyu"); }\n```', en: '```rust\nfn main() { println!("hi, miyu"); }\n```' },
-    html: { zh: codeHTML(), en: codeHTML() } },
-];
-function flow(n){
-  return `<svg class="flow" viewBox="0 0 300 44" aria-hidden="true"><rect x="1" y="10" width="76" height="24" rx="3"/><path d="M77 22h33"/><path d="M105 18l5 4-5 4"/><rect x="111" y="10" width="76" height="24" rx="3"/><path d="M187 22h33"/><path d="M215 18l5 4-5 4"/><rect x="221" y="10" width="76" height="24" rx="3"/><text x="39" y="26" text-anchor="middle">${n[0]}</text><text x="149" y="26" text-anchor="middle">${n[1]}</text><text x="259" y="26" text-anchor="middle">${n[2]}</text></svg>`;
-}
-function codeHTML(){ return '<pre class="code"><span class="k">fn</span> <span class="f">main</span>() { <span class="f">println!</span>(<span class="s">"hi, miyu"</span>); }</pre>'; }
-const sbody = $('#sbody'), rmBtns = $$('#rmode button');
-let rmode = 'ren', streamGen = 0, streamed = 0;
-function blockEl(i, asSrc){
-  const b = BLOCKS[i], d = document.createElement('div');
-  if (asSrc){ d.className = 'blk src'; d.textContent = b.src[lang]; } else { d.className = 'blk ren'; d.innerHTML = b.html[lang]; }
-  return d;
-}
-function renderStatic(){ sbody.innerHTML = ''; for (let i = 0; i < streamed; i++) sbody.appendChild(blockEl(i, rmode === 'src')); }
-// Prose and code stream in already rendered, text node by text node. Tables, math and diagrams can only be drawn
-// once their block closes, so they stream as source and are swapped for the drawing when the closing line arrives.
-async function typeInto(d, gen){
-  const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), nodes = [];
-  while (w.nextNode()) nodes.push([w.currentNode, w.currentNode.textContent]);
-  nodes.forEach(([n]) => { n.textContent = ''; });
-  for (const [n, t] of nodes) for (let k = 0; k < t.length; k += 2){
-    if (gen !== streamGen) return false;
-    n.textContent = t.slice(0, k + 2); await sleep(reduce ? 0 : 18);
-  }
-  return true;
-}
-async function stream(){
-  const gen = ++streamGen; streamed = 0; sbody.innerHTML = '';
-  for (let i = 0; i < BLOCKS.length; i++){
-    if (gen !== streamGen) return;
-    const asSrc = rmode === 'src' || !BLOCKS[i].prose, d = blockEl(i, asSrc);
-    d.classList.add('typing'); sbody.appendChild(d);
-    if (!await typeInto(d, gen)) return;
-    if (!asSrc || rmode === 'src'){ d.classList.remove('typing'); streamed = i + 1; await sleep(reduce ? 0 : 160); continue; }
-    await sleep(reduce ? 0 : 140);
-    if (gen !== streamGen) return;
-    streamed = i + 1;
-    const r = blockEl(i, false); r.classList.add('wipe'); d.replaceWith(r);
-    await sleep(reduce ? 0 : 260);
-  }
-}
-rmBtns.forEach(b => b.addEventListener('click', () => { rmode = b.dataset.v; press(rmBtns, b); renderStatic(); }));
-$('#replay').addEventListener('click', stream);
-onLang.push(() => { streamGen++; streamed = BLOCKS.length; renderStatic(); });
-revealers.push(el => { if (el.closest('#c-render') && el.classList.contains('play')) stream(); });
-
-/* ================= colours: follow the avatar, follow the wallpaper, or a fixed scheme ================= */
-const WPC = [['#20294a', '#5a6fb3', '#e8a87c'], ['#1d3a22', '#4f8a4b', '#d9e6b0'], ['#5b2533', '#c56a7f', '#f7d6cf'], ['#3a2a12', '#c58b2c', '#f2e3b6']];
-const AVC = [['#bfe9e2', '#1f8a7c'], ['#ffd9c7', '#d4573a'], ['#e3d6f5', '#6e4fa3'], ['#f8e9b5', '#b8860b']];
-const FIXED = {   // the shipped terminal / terminal-light theme files
-  term: { dark: { name: 'terminal', T: { bg: '#0c0c0c', fg: '#cccccc', dim: '#767676', acc: '#3b78ff', ter: '#16c60c', line: '#3a3a3a' } },
-          light: { name: 'terminal-light', T: { bg: '#ffffff', fg: '#1e1e1e', dim: '#8a8a8a', acc: '#0037da', ter: '#13a10e', line: '#d0d0d0' } } },
-};
-const CMODES = [['avatar', { zh: '跟随头像', en: 'Follow avatar' }], ['wall', { zh: '跟随壁纸', en: 'Follow wallpaper' }], ['term', { zh: '终端配色', en: 'Terminal colors' }]];
-let cmode = 'avatar', cAv = 0, cWp = 0, shade = 'light', shadeTouched = false, uiv = 'gui';
-function gradCanvas(cols, round){
-  const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d');
-  if (round){ x.fillStyle = cols[0]; x.fillRect(0, 0, 48, 48); x.fillStyle = cols[1]; x.beginPath(); x.arc(24, 30, 15, 0, 7); x.fill(); x.beginPath(); x.arc(24, 14, 8, 0, 7); x.fill(); return c; }
-  const g = x.createLinearGradient(0, 0, 48, 48); cols.forEach((col, j) => g.addColorStop(j / (cols.length - 1), col)); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return c;
-}
-function rgb2hsl(r, g, b){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
-  if (mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
-  return [h, s, l]; }
-const hsl = (h, s, l) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
-function seedFrom(canvas){
-  const d = canvas.getContext('2d').getImageData(0, 0, 48, 48).data, bins = new Array(36).fill(0).map(() => ({ w: 0, s: 0, l: 0, h: 0 }));
-  for (let i = 0; i < d.length; i += 4){
-    const [h, s, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]); if (l < .08 || l > .95) continue;
-    const w = s * (1 - Math.abs(l - .5) * 1.4); const b = bins[(h / 10) | 0];
-    b.w += w; b.s += s * w; b.l += l * w; b.h += h * w;
-  }
-  const best = bins.reduce((a, b) => b.w > a.w ? b : a);
-  if (!best.w) return [220, .2, .5];
-  return [best.h / best.w, Math.min(.85, best.s / best.w), best.l / best.w];
-}
-function fromSeed([h, s], dark){
-  const S = Math.max(.35, s);
-  return { name: `seed hsl(${h.toFixed(0)}, ${(s * 100).toFixed(0)}%)`,
-    P: dark ? { primary: hsl(h, S * .8, .78), secondary: hsl(h, .18, .72), tertiary: hsl((h + 60) % 360, S * .6, .76), surface: hsl(h, .12, .09), on: hsl(h, .1, .9), side: hsl(h, .14, .13), cont: hsl(h, S * .5, .26) }
-            : { primary: hsl(h, S * .75, .4), secondary: hsl(h, .16, .42), tertiary: hsl((h + 60) % 360, S * .5, .42), surface: hsl(h, .35, .975), on: hsl(h, .15, .12), side: hsl(h, .3, .93), cont: hsl(h, S * .7, .88) },
-    T: dark ? { bg: hsl(h, .22, .12), fg: hsl(h, .2, .86), dim: hsl(h, .12, .58), acc: hsl(h, Math.min(.9, S + .15), .72), ter: hsl((h + 60) % 360, S * .7, .7), line: hsl(h, .2, .3) }
-            : { bg: hsl(h, .3, .97), fg: hsl(h, .25, .18), dim: hsl(h, .1, .5), acc: hsl(h, S * .8, .42), ter: hsl((h + 60) % 360, S * .6, .38), line: hsl(h, .2, .82) } };
-}
-function scheme(){
-  const dark = shade === 'dark';
-  if (cmode === 'term') return FIXED.term[shade];
-  return fromSeed(seedFrom(cmode === 'avatar' ? gradCanvas(AVC[cAv], true) : gradCanvas(WPC[cWp])), dark);
-}
-function renderColor(){
-  $('#cmode').innerHTML = CMODES.filter(([k]) => k !== 'term' || uiv === 'tui').map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === cmode}">${esc(n[lang])}</button>`).join('');
-  $('#cmode').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { cmode = b.dataset.k; renderColor(); }));
-  const csrc = $('#csrc');
-  if (cmode === 'avatar'){
-    csrc.innerHTML = `<span class="tiny">${L({ zh: '人格的头像', en: "the persona's avatar" })}</span><div class="cavs">` + AVC.map(([bg, fg], i) => `<button class="cav" data-i="${i}" aria-pressed="${i === cAv}" aria-label="${L({ zh: '头像', en: 'avatar' })} ${i + 1}" style="background:radial-gradient(circle at 50% 30%,${fg} 0 17%,transparent 18%),radial-gradient(circle at 50% 78%,${fg} 0 34%,transparent 35%),${bg}"></button>`).join('') + '</div>';
-    csrc.querySelectorAll('.cav').forEach(b => b.addEventListener('click', () => { cAv = +b.dataset.i; renderColor(); }));
-  } else if (cmode === 'wall'){
-    csrc.innerHTML = `<span class="tiny">${L({ zh: '桌面壁纸', en: 'desktop wallpaper' })}</span><div class="wps">` + WPC.map((c, i) => `<button class="wp" data-i="${i}" aria-pressed="${i === cWp}" aria-label="${L({ zh: '壁纸', en: 'wallpaper' })} ${i + 1}" style="background:linear-gradient(160deg,${c[0]},${c[1]} 55%,${c[2]})"></button>`).join('') + '</div>';
-    csrc.querySelectorAll('.wp').forEach(b => b.addEventListener('click', () => { cWp = +b.dataset.i; renderColor(); }));
-  } else csrc.innerHTML = `<span class="tiny">${L({ zh: '直接用终端自己的 16 色', en: "uses your terminal's own 16 colors" })}</span>`;
-  press($$('#shade button'), $(`#shade button[data-v="${shade}"]`));
-  applyScheme(scheme());
-}
-function applyScheme({ name, P, T }){
-  if (P){
-    const roles = [['primary', P.primary], ['secondary', P.secondary], ['tertiary', P.tertiary], ['surface', P.surface], ['on-surface', P.on]];
-    $('#pal').innerHTML = roles.map(([r, c]) => `<div><i style="background:${c}"></i><span>${r}</span></div>`).join('');
-    const app = $('#app'); app.style.background = P.surface; app.style.color = P.on; app.style.borderColor = P.side;
-    app.querySelector('[data-c="side"]').style.background = P.side;
-    app.querySelector('[data-c="sel"]').style.background = P.cont;
-    app.querySelector('[data-c="u"]').style.background = P.cont;
-    const a = app.querySelector('[data-c="a"]'); a.style.background = P.primary; a.style.color = P.surface;
-    const inp = app.querySelector('[data-c="in"]'); inp.style.border = `1px solid ${P.side}`; inp.style.background = P.surface;
-    app.querySelector('[data-c="send"]').style.background = P.primary;
-  }
-  if (uiv === 'tui') $('#pal').innerHTML = [['accent', T.acc], ['tertiary', T.ter], ['text', T.fg], ['dim', T.dim], ['background', T.bg]].map(([r, c]) => `<div><i style="background:${c}"></i><span>${r}</span></div>`).join('');
-  const tm = $('#tuim'); tm.style.background = T.bg; tm.style.color = T.fg; tm.style.borderColor = T.line;
-  tm.querySelectorAll('.tm-dim').forEach(e => e.style.color = T.dim);
-  tm.querySelectorAll('.tm-acc').forEach(e => e.style.color = T.acc);
-  tm.querySelector('.tm-dot').style.color = T.ter;
-  tm.querySelector('.tm-user').style.borderColor = T.acc;
-  tm.querySelector('.tm-in').style.borderColor = T.acc;
-  tm.querySelector('.tm-side').style.borderColor = T.line;
-  tm.querySelector('.tm-bar').style.borderColor = T.line; tm.querySelector('.tm-bar i').style.background = T.acc;
-  $('#seed').textContent = name;
-}
-const uiBtns = $$('#uiview button');
-uiBtns.forEach(b => b.addEventListener('click', () => {
-  press(uiBtns, b); uiv = b.dataset.v; $('#app').hidden = uiv === 'tui'; $('#tuim').hidden = uiv !== 'tui';
-  if (uiv === 'gui' && cmode === 'term') cmode = 'avatar';
-  $('#ui-cli code').textContent = uiv === 'tui' ? 'miyu tui' : 'miyu web';
-  renderColor();
-}));
-$$('#shade button').forEach(b => b.addEventListener('click', () => { shade = b.dataset.v; shadeTouched = true; renderColor(); }));
-const pageDark = () => matchMedia('(prefers-color-scheme: dark)').matches && root.dataset.theme !== 'light' || root.dataset.theme === 'dark';
-shade = pageDark() ? 'dark' : 'light';
-onLang.push(renderColor);
-
-/* ================= messaging ================= */
+/* ---------- messaging: QQ and Telegram, a direct chat and a group ---------- */
 const CHATS = [
   { title: { zh: '和 Miyu 私聊', en: 'Miyu' }, sub: { zh: '你是管理员', en: "you're the owner" }, hint: { zh: '你发给它：', en: 'You send:' },
     seed: [['me', '', { zh: '在吗', en: 'You there?' }], ['bot', '', { zh: '在。', en: 'Here.' }]],
@@ -1297,12 +1362,11 @@ const CHATS = [
 const feed = $('#feed'), chatTabs = $$('#chat-tabs button'), platBtns = $$('#plat button');
 let chatI = 0, plat = 'qq', chatBusy = false, chatTouched = false;
 const face = who => who === 'bot' ? '<span class="face"><img src="assets/logo/old-disc-128.png" alt=""></span>' : `<span class="face">${esc(who)}</span>`;
-const tx = v => typeof v === 'string' ? v : v[lang];
 const RIMG = { zh: '<b>仓库结构</b><span>src/ · 核心代码，按模块分</span><span>docs/ · 设计文档和蓝图</span><span>resources/ · 提示词、预设</span><span>tests/ · 端到端测试</span>', en: '<b>Repo layout</b><span>src/ · core code, one dir per module</span><span>docs/ · designs and blueprints</span><span>resources/ · prompts, presets</span><span>tests/ · end-to-end tests</span>' };
 function rowHTML(k, who, t){
   if (k === 'img'){
     if (plat === 'tg') return `<div class="row bot">${face('bot')}<div class="bub"><small>Miyu</small><p>${esc(L({ zh: '分四块：src 是核心代码，docs 放设计文档，resources 放提示词和预设，tests 是端到端测试。', en: 'Four parts: src is the core, docs holds designs, resources holds prompts and presets, tests is end-to-end.' }))}</p></div></div>`;
-    return `<div class="row bot">${face('bot')}<div class="bub"><small>Miyu</small><div class="rimg">${RIMG[lang]}</div></div></div>`;
+    return `<div class="row bot">${face('bot')}<div class="bub"><small>Miyu</small><div class="rimg">${RIMG[lang()]}</div></div></div>`;
   }
   t = esc(t);
   if (k === 'sys') return `<div class="sys">${t}</div>`;
@@ -1341,169 +1405,45 @@ platBtns.forEach(b => b.addEventListener('click', () => {
   if (plat === 'tg' && chatI){ chatI = 0; press(chatTabs, chatTabs[0]); }
   renderChat();
 }));
-onLang.push(() => { if (!chatBusy) renderChat(); });
-revealers.push(el => { if (el.closest('#c-im') && el.classList.contains('play')) setTimeout(() => { if (!chatTouched) playAct(0); }, 700); });
+renderChat(); onLang.push(() => { if (!chatBusy) renderChat(); });
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ o.disconnect(); setTimeout(() => { if (!chatTouched) playAct(0); }, 900); } }), { threshold: .4 }).observe(feed);
 
-/* ================= market ================= */
-function instLabel(b, s){ b.innerHTML = s === 'done' ? `<span lang="zh">卸载</span><span lang="en">remove</span>` : s === 'busy' ? `<span lang="zh">安装中</span><span lang="en">installing</span>` : `<span lang="zh">安装</span><span lang="en">install</span>`; }
-$$('.pkg[data-k]').forEach(p => {
-  const b = p.querySelector('.inst'); instLabel(b);
-  b.addEventListener('click', () => {
-    if (b.dataset.s === 'busy') return;
-    if (b.dataset.s === 'done'){ delete b.dataset.s; p.classList.remove('installed'); instLabel(b); if (p.dataset.k === 'theme'){ skin = 0; renderSkins(); } return; }
-    b.dataset.s = 'busy'; instLabel(b, 'busy');
-    setTimeout(() => { b.dataset.s = 'done'; instLabel(b, 'done'); p.classList.add('installed'); }, reduce ? 0 : 900);
-  });
-});
-const SKINS = [['mono', '#0d0e10', '#f6f7f8'], ['dusk', '#2b2140', '#e9c6ff'], ['sea', '#0f2a33', '#9fe3e0'], ['paper', '#f3ecdf', '#5b4636']];
-let skin = 0;
-function renderSkins(){
-  $('#skins').innerHTML = SKINS.map(([n, bg, fg], i) => `<button class="skin" data-i="${i}" aria-pressed="${i === skin}"><i style="background:linear-gradient(90deg,${bg} 60%,${fg} 60%)"></i>${n}</button>`).join('');
-  $('#skins').querySelectorAll('.skin').forEach(b => b.addEventListener('click', () => { skin = +b.dataset.i; renderSkins(); }));
-  const [, bg, fg] = SKINS[skin], pk = $('.pkg[data-k="theme"]');
-  pk.style.background = skin ? bg : ''; pk.style.color = skin ? fg : '';
-}
-renderSkins();
-const FACES = ['(๑•̀ㅂ•́)و✧', '(｡･ω･｡)', '(=^･ω･^=)', '٩(ˊᗜˋ*)و', '(￣▽￣)ノ'];
-let faceI = 0;
-$('#sticker').addEventListener('click', e => { faceI = (faceI + 1) % FACES.length; e.currentTarget.textContent = FACES[faceI]; });
-
-/* ================= language ================= */
-const langBtns = $$('nav .seg button[data-lang]');
-function setLang(l, chosen){
-  lang = l; root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en';
-  press(langBtns, langBtns.find(b => b.dataset.lang === l));
-  if (chosen) { try { localStorage.setItem('miyu-lang-chosen', l); } catch (e) {} }
-  onLang.forEach(f => f());
-}
-langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
-
-/* ================= download: one button for the visitor's system ================= */
-// 等打包：发行包出来以后把这三个地址换成真的
-const DOWNLOADS = { linux: '#', macos: '#', windows: '#' };
-const OS_NAME = { linux: 'Linux', macos: 'macOS', windows: 'Windows' };
-const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
-const os = /win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux';
-$('#dl-btn').href = DOWNLOADS[os];
-$$('#dl-btn [data-os-name]').forEach(el => { el.textContent = OS_NAME[os]; });
-
-$$('.cli').forEach(b => b.addEventListener('click', async () => {
-  const cp = b.querySelector('.cp');
-  try { await navigator.clipboard.writeText(b.querySelector('code').textContent); cp.textContent = 'copied'; }
-  catch (e) { getSelection().selectAllChildren(b.querySelector('code')); cp.textContent = 'ctrl+c'; }
-  setTimeout(() => { cp.textContent = 'copy'; }, 1600);
+/* ---------- colours: one real screenshot per colour source ---------- */
+const cBtns = $$('.csrc button');
+cBtns.forEach(b => b.addEventListener('click', () => {
+  press(cBtns, b);
+  $$('#cframe > div').forEach(d => { d.hidden = d.dataset.c !== b.dataset.c; });
 }));
 
-/* ================= glyph fields: hero logo, cursor trail ================= */
-// 220×220, one bit a cell: the old logo's silhouette (src/make_mask.sh)
-const N = 220, raw = atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////4AAAAAAAAAAAAAAAAAAAAAAAAAAAD////////8AAAAAAAAAAAAAAAAAAAAAAAAAAB//////////AAAAAAAAAAAAAAAAAAAAAAAAAA///////////AAAAAAAAAAAAAAAAAAAAAAAAAf///////////gAAAAAAAAAAAAAAAAAAAAAAAP////////////gAAAAAAAAAAAAAAAAAAAAAAD/////////////wAAAAAAAAAAAAAAAAAAAAAA//////////////wAAAAAAAAAAAAAAAAAAAAAP//////////////wAAAAAAAAAAAAAAAAAAAAD///////////////wAAAAAAAAAAAAAAAAAAAA////////////////gAAAAAAAAAAAAAAAAAAAP////////////////gAAAAAAAAAAAAAAAAAAD/////////////h///gAAAAAAAAAAAAAAAAAAf////////////8D///AAAAAAAAAAAAAAAAAAH/////////////z////AAAAAAAAAAAAAAAAAB/////////////+f///+AAAAAAAAAAAAAAAAAP/////////////58f//8AAAAAAAAAAAAAAAAB//////////////Hg///8AAAAAAAAAAAAAAAAf/////////////weB///4AAAAAAAAAAAAAAAD/n///////////+H4D///wAAAAAAAAAAAAAAA/8P///////////4/AH///gAAAAAAAAAAAAAAH/gf///////////nwAP///gAAAAAAAAAAAAAA/+gf//////////+eAA////AAAAAAAAAAAAAAH//g///////////x4AB///+AAAAAAAAAAAAAB//+B//////////8HgAD///8AAAAAAAAAAAAAP///H//////////x8AAP///4AAAAAAAAAAAAB//3+H/////////+PgAAf///wAAAAAAAAAAAAP/8f4P/////////5+AAA////gAAAAAAAAAAAB//gPgf/////////n4AAD////AAAAAAAAAAAAP/+A/x/////////+fAAAH///+AAAAAAAAAAAB//wB/H////wAf//w4AAAf///8AAAAAAAAAAAP//AB8H///w/gH/+PAAAB////4AAAAAAAAAAB//8AH8P//4f/8D/x+AAAD////wB/8AAAAAAAP//wAP4//+P//+D/P4AAAP////h//4AAAAAAB//+AAPj//j//AAB8+AAAA/////f//wAAAAAAP//4AA+H/4/+AAAARwAAAB////+AD/AAAAAAB///AAD+P/H8AAAAAPAAAAH///8AAD8AAAAAAP//8AAH8f48AAAAAB+AAAAf//+AAAPgAAAAAB///wAAHx/GAAAAAAPwAAAAf//gAAA+AAAAAAH///AAAfH4AAAAAAA+AAAAAf/4AAADwAAAAAA///8AAB/PAAAAAAADwAAAAA//AAAAPgAAAAAH///gAAD+QAAAAAAAPAAAAAB/wAAAA+AAAAAA///+AAAD4AAAAAAAA8AAAACH+AAAAD8AAAAAH///wAAAPAAAAAAAAPgAAAAMPwAAAAPgAAAAAf///AAAAYAAAAAAAB8AAAAAw+AAAAA+AAAAAD///8AAAAAAAAAAAAPwAAAADjwAAAAHwAAAAAf///4AAAAAAAAAAAA/AAAAAOOAAAAAeAAAAAD////gAAAAAAAAAAAD8AAAAA8wAAAAB8AAAAAP///8AAPgAAAAAAAAHgAAAAD2AAAAAHwAAAAB////wAB/AAAAAAAAAeAAAAAP/AAAAAfAAAAAP////AAP/AAAAAAAADwAAAAAf+AAAAD8AAAAA////8AB/EAAAAAAAAPAAAAABP8AAAAPgAAAAH////4APwAMAAAAAAA+AAAAAAf4AAAA8AAAAA/////wA8AAcAAAAAAD8AAAAAA/wAAADwAAAAD////+AHgAA4AAAAAAH+AAAAIDAAAAAPAAAAAf////gA8AAfwAAAAAAD/AAABgEAAAAB8AAAAB////4ADgAAPgAAAAAAP/gAAEAYAAAAPwAAAAP///+AAYAAAOAAAAAAAb/wABwAgAAAA+AAAAA////wABADAAcAAAAAAAP/8AeADAAAADwAAAAH///8AAMAYAA4AAAAAAAf///wAOAAAAPIAAAA////gABgDgABgAAAAAAAD///wAYAAAB+gAAAD///8AAEAOAADAAAAAAAAHf/+ABwAAAPzAAAAf///gAAgBgAAGAAAAAAAAA/8wAHgAAA/OAAAB///4AAAAGAAAIAAAAAAAABHnAAPAAADx4AAAP///gAAAAwAAAQAAAAAAAAAM4AA+AAAPPwAAA////wAAACAAAAAAAAAAAAAAHAAD8AAB+fAAAD//+fgAgAQAAAAAAAAAAAAAA8AAH4AAP5+AAAf//x/gEABAAAAAAAAAAAAAADgAAf4AB/P4AAB///A+AgAIAAAAAAAAAAAAAAeAAB5wAHx/wAAP///z+EAAAAAAAAAAAAAAAADwAAHzwAfP/AAA////H8wAAAAAAAAAAAAAAAAeAAAPDgB8/+AAH///+H+AAAAAAAAQAAAAAAAB4AAA8DgPz/4AAf////fwAAAAAAABAAAAAAAAPAAAD4Hh+f/wAB////8/AAAAAAAACAAAAAAAB8AAAPgH/x//AAP////44AAAAAAAAMAAAAAAAHgAAAfAP/f/8AA/////5AAAAAAAAAYAAAAAAA+AAAB8AP8//4AD/////gAAAAAAAABgAAAAAAHwAAAFwAPh//gAf/////CAAAAAAAADAAAAAAAeAAAAXgAAD//AB/////8AAAAAAAAAOAAAAAAD4AAABuAAAH/8AH/////gAAAAAAAAAYAAAAAAfAAAAG8AAAP/wA/////+IAAAAAAAABwAAAAAB8AAAAJwAAAP/gD/////xgAAAAAAAADAAAAAAPgAAAAnAAAAf+AP////+MAAAAAAAAAOAAAAAA+AAAACeAAAA/4A/////5wAAAgAAAAA4AAAAAHwAAAAI4AAAB/gH/////HAAACAAAAABwAAAAAfAAAAAzwAAAD/Af////44AAAIAAAAAHAAAAAD4AAAABPAAAAH8B/////ngAAAgAAAAAOAAAAAPgAAAAEcAAAAPwH////8cAAACAAAAAA4AAAAA+AAAAAR4AAAAfg/////zwAAAMAAAAADgAAAAD4AAAABHgAAAB+D////+fAAAAwAAAAAHAAAAAPgAAAAEPAAAAD4P////x4AAADAAAAAAcAAAAA/wAAAAY8AAAAHg/////PgAAAMAAAAAAwAAAAD/gAAABj4AAAAfD////5+AAAA4AAAAADgAACAH/AAAAGHgAAAA8f////nwAAAHgAAAAAOAAAIAP/gAAAIeAAAADx////8/AAAAPAAAAAAYAAAQAD/AAAAh8AAAAfH////z8AAAA8AACAABwAABgAP+AAACHwAAAP8f///+fwAAAD4AAMAADAAAGAAf/gAAIPgAAB/Z////5+AAAAPgAAQAAMAAAcAAH/AAAw+AAAP5n////v4AAAA/AABgAA4AAA4AAf+gADD8AAD/Of///8/gAAAD8AAHAABgAADwAAb/AAMP4AAfh5////z+AAAAHoAAOAAGAAAPgAAP+QAwfgAD+fv////fwQAAAegAA4AAMAAAfAAAf/gDB/AA/z+////9/BAAAB5EABwAAwAAB+AAAH/8MH8AH4f7////n8EAAAHgIAHwAFAAAH8AAAf//wP4Afn/////+fwwAAAOAwAPgAUAAAf4AAAD//A/gP8//////5/CAAAA4BgA/ABYAAA/gAAAH/8D/B/H//////n4IAAABwHAByAGgAAD+AAAAD/gP+H4//////+fhgAAAHAOADgAOAAAPAAAAHgcAf5/v//////9+GAAAAMAcAOAA4AAE4AAAAPgAB/nw///////34YAAAA4B4AcADgAATAAAAA/gAH//P///////fBgAAABgDwAwAOAABsAAAAD+AAL/5///////+8OAMAAGAGABgA4AAGAAAAAP8AAv8P////////w4AwAAMAMADADwAAIACAAA/wACf5/////////DgDAAAQAYAGAPAAAgAMAAL/AAE//////////8OAMAAAgAgAEA0AACAAwAAv8AAT//////////w4AwAABABAAADAAAIADgAG/wABn/////////+bwDgAAAAAAAAMAAAgAOAAb/AACP/////////5vAOAAAAAAAAAwAACAAwADn8AAMf/////////mcA4AAQAAAAADAAAIADgAOfwAA4/////////+Z4DwABgAAAAAOAAAgAOAB5/AABx/////////53gPAADAAAAAAwAACAAwAHn+AAHD/////////nOA+gAPAAAAADAAAAAHAA+f4AAeH////////+e8D5AA8AAAAAIAAAAAcAD9/gAA8P///f////99wP0Aj4AAAAAgAAAADwAvz+AAD4f//9/////3zg/ID/4AAAACAAAAAeAF/P4AAH4///n/////f3B+wH/gAAAAYAAAAB4A38/gAAfx//+f////+/gH9AP+AAAABAAAAAPAG/z/AAA/j//5/////7/4P8Af4AAAAEAAAAB4A3/H8AAD/H//n/////3/w/wB/AAAAAAAAAAPAG/8fwAAH+P/+f/////v/D/AP8AAAAAAAAAD8A3/5/AAAf8f/4///////+H4A/gAAAAAEAAAHgG//n8AAA/4//j///////8PgD4AAAAAAQAAAEgX/+PwAAD/x/8P///////8eAPgAAAAACAAAAOB//4/gAAH/j/w////////9wA+AAAAAAYAAAAwf//j+AAAf/P/D/////////AD8AAAAABBAAABD///H4AAA/+f8H////////4AP4AAAAAMEAAAGf//8fgAAB/4/wf////////iA/wAAAABgQAAAQP//w+AAAH/z+B////////+YD/gAAAAEBAAAAAH//D4AAAP/n4H////////xAP/AAAAAgEAAAD8H/+HgAAAf+PgP///////+MA/+AAAAEAwAAAP+P/4eAAAA/88A////////4wH/4AAAAADAAAA/+f/g8AAAD/7wD////////HAf/wAAAAAMAAAD/8//DwAAAH/nAH///////84B//gAAAAAwAAAN/7/8HAAAAP+cAf///////jgH//AAAAABAQAA5/3/wcIAAAf9gB///////8eAf//AAAAAEBAAB7///gwgAAA/2AD///////jwB//8AAAAAAEAAH///+DCAACB/YAP//////+fAH//4AAAAAAQAAf///8AIAAMD9AA///////z8AP//gAAAOABgAB////wAwAAYHwAB//////+fgA//+wAAB8AGAAH////gDAABwPAAH//////z+AD//7wAAf4AYAAf///+AMAADgcAAf/////+fwAP//vgAH/wBgAA////8AwAAPAwAA//////z/AA//+/AB//AGAAD////wDgAAeDAAD/////8f4AD//z+Af/+AcAAP////gOAAB4MAAH/////j/AAH//P8P//4BwAA/////A4AADwAAAf////8/8AAf/8/////gDAAB////8DgAAPAAAA/////H/gAJ//z////+AMAAH////4PAAA+AAAD////4/+AAn//P////4AwAAf////g8AAB4AAAP///+P/wACP/8/////ADgAA////+DwAAHgAAAf///x/+AAM//j////8GOAAD////4PAAAeAAAB///+P/4AAz/+P////wYYAAP////g+AAB4AAAD///h//AADH/4/////BhgAAeP//+D4AAHgAAAP//8P/8AAOf/D////8GHAAAAf//wPgAAeAAAAf//h//gAA4/8f////gQMAAAB///A/AAA4AAAB//8P/8AADz/j////yBAwAAAH//8D8AADAAAAD//h//wAAPH+P///8IMDgAAAP//wHwAAMAAAAH/4P/+EAA+Px////ggwGAAAA//+CfgAAgAAAAf/h//wgAD4/H///4CDAcAAAD//4J+AAGAAAAA/8P//CAAPx4////AIMAwAAAP//gn8AAQAAAAD/g//4YAA/jj///4AAwBAAAB//+GfwAAAAAAAH8H//BAAD/Mf//+ABDAGAAAB//4Z/gAAAAAAAPg//8MAAP+B///4AMMAMAAAH//Bj+AAAAAAAA8D//gwAA/8P///gAwwAQAAAP/8PP8AAAAAAABwf/8HAAD/x///8gHDABgAAA//w8/wAAAAAAACB//wYAAP+D///2AcEADAAAD/+Dz/gAAAAAAAAP/+DgAA/xn//+cAAQAEAAAD/4fH+AAAAAAAAA//4OAAD/PH//jwABgAIAAAH/h8f4AAAAAAAAH//B4AAP5/P/8OAAGAAAAAAP+H4/gAAAAAAAAf/4HAAA/H/P8B4AAIAAAAAAfw/j/AAAAAAAAB//g8AAB5//+AFgAAwAAAAAAfD+H8AAAAAAAAH/8DwAAGb//wADBgBAAAAAAAcP8PwAAAAAAAAf/wPAAAT///AAPOAGAAAAAAAh/wfAAAAAAAAA/+B8AAB///4AD/4AMAAAAAAAH/gcAAAAAAAAB/4HwAAH///gB//wAYAAAAAAA//AAAAAAAAAAD/geAAAf//8AP//AAgAAAAMAD/+AAAAAAAAAAH+B4AAA///gA//8ABgAAAD+AP/8AAAAAAAAAAPwPgAAD//+AP//wADAAAAP/h//4AAAAAAAAAAfA+AAAP//wD///gACAAAB/+H//4AAAAAAAAAA8D4AAA///Af//+AAAAAAH/4///AAAAAAAAAABwPgQAB//4H/f/4AAAAAA//j//4AAAAAAAAAADA+DAAH//g/5//wAAAAAH/8f//AAAAAAAAAAAED4MAAf/+P+Pv/AAAAAA//x//4AAAAAAAAAAAIPgwAB//x/x8/+AAAAAH//P//AAAAAAAAAAAAA+DAAD//P8Pz/4AAAAA//4//4AAAAAAAAAAAAD8MAAP/8/h+P4AAAAAD//n//AAAAAAAAAAAAAHw4AAf/x4P4/gAAAAAf/+f/4AAAAAAAAAAAAAfBgAB//HB/D+AAAAAD//x/+AAAAAAAAAAAAAB+GAAD/wAP8P4AAAAAP//P/wAAAAAAAAAAAAAD4cAAP+AB/g/gAAAAB//4/+AAAAAAAAAAAAAAHxwAAfwAH+D/AAAAAP//n/gAAAAAAAAAAAAAAPHgAC/AA/wf8AAAAB//8f8AAAAAAAAAAAAAAAOOAAN4AH/B/wAAAAH//z/AAAAAAAAAAAAAAAAc8AAfAA/4H/AAAAA//+P4AAAAAAAAAAAAAAAATwAB8AH/gf8AAAAD//5+AAAAAAAAAAAAAAAAAngADgA/8B/4AAAAf//HwAAAAAAAAAAAAAAAAAPAAOAD/wH/gAAAD//8cAAAAAAAAAAAAAAAAAAeAAYAf+Af+AAAAP//hAAAAAAAAAAAAAAAAAAA4ABAD/4B/4AAAB//8AAAAAAAAAAAAAAAAAAAA4AAAH/AH/gAAAP//gAAAAAAAAAAAAAAAAAAAAwAAAP8Af/AAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAfgB/4AAAH//AAAAAAAAAAAAAAAAAAAAAAAAAA+AH+AAAA//wAAAAAAAAAAAAAAAAAAAAAAAAADwA/wAAAH/8AAAAAAAAAAAAAAAAAAAAAAAAAAHAD/AAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAA=');
-const bits = new Uint8Array(N * N);
-for (let i = 0; i < N * N; i++) bits[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-const col = {};
-function readColors(){ const cs = getComputedStyle(root); for (const k of ['ink', 'mute', 'faint', 'paper']) col[k] = cs.getPropertyValue('--' + k).trim(); }
-function field(cv, opt){
-  const ctx = cv.getContext('2d');
-  const F = { W: 0, H: 0, cw: 0, cells: [], ripples: [], ptr: null, t0: performance.now(), visible: true };
-  F.layout = () => {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    F.W = r.width; F.H = r.height; if (!F.W) return;
-    cv.width = F.W * dpr; cv.height = F.H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cols = opt.cols(F.W); F.cw = F.W / cols;
-    const chh = F.cw * 1.5, rows = Math.floor(F.H / chh), oy = (F.H - rows * chh) / 2;
-    const cover = opt.cover(cols, rows, F.H, oy, chh);
-    F.cells = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
-      const cov = cover(x, y), px = (x + .5) * F.cw, py = oy + (y + .5) * chh;
-      const kind = cov >= .5 ? 2 : cov > .12 ? 1 : 0, zone = opt.zone(px / F.W - .5, py / F.H - .5, x, y, cols, rows, oy, chh);
-      if (!zone && kind === 0) continue;
-      F.cells.push({ px, py, kind, zone, base: kind === 2 ? 'miyu'[(x + y * 3) % 4] : '·', g: rnd(SYMS), heat: 0,
-        settle: reduce || !opt.intro ? 0 : 250 + Math.hypot(px / F.W - .5, py / F.H - .5) * 1500 + Math.random() * 450 });
-    }
-    ctx.font = `500 ${(F.cw * 1.32).toFixed(2)}px "Martian Mono", ui-monospace, monospace`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (opt.onLayout) opt.onLayout(cols, rows);
-  };
-  F.draw = now => {
-    if (!F.visible || !F.W) return;
-    const c0 = opt.colors(), t = now - F.t0;
-    if (F.ptr){ const R = F.W * opt.radius; for (const c of F.cells){ const d = Math.hypot(c.px - F.ptr.x, c.py - F.ptr.y); if (d < R) c.heat = Math.max(c.heat, 1 - d / R); } }
-    F.ripples = F.ripples.filter(r => { const rr = (now - r.t) * .55; if (rr > F.W * 1.2) return false;
-      for (const c of F.cells) if (Math.abs(Math.hypot(c.px - r.x, c.py - r.y) - rr) < F.cw * 2.2) c.heat = Math.max(c.heat, .95); return true; });
-    if (!reduce && Math.random() < .3){ const c = F.cells[(Math.random() * F.cells.length) | 0]; if (c && c.kind === 2) c.heat = Math.max(c.heat, .5); }
-    ctx.clearRect(0, 0, F.W, F.H);
-    for (const c of F.cells){
-      let ch, a = 1, color = c0.ink;
-      if (t < c.settle){ if (!c.zone) continue; if (Math.random() < .3) c.g = rnd(SYMS); ch = c.g; color = c0.faint; }
-      else if (c.heat > .06){ if (Math.random() < c.heat * .6) c.g = rnd(SYMS); ch = c.g; color = c.kind === 2 ? c0.mute : c0.ink;
-        a = c.kind === 0 ? c.heat * .6 : c.kind === 1 ? .45 + c.heat * .55 : 1; }
-      else { if (c.kind === 0) continue; ch = c.base; if (c.kind === 1) a = .4; }
-      ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillText(ch, c.px, c.py); c.heat *= .92;
-    }
-    ctx.globalAlpha = 1;
-  };
-  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  cv.addEventListener('pointermove', e => { F.ptr = pos(e); });
-  cv.addEventListener('pointerleave', () => { F.ptr = null; });
-  cv.addEventListener('pointerdown', e => { const p = pos(e); F.ripples.push({ ...p, t: performance.now() }); if (e.pointerType !== 'mouse') F.ptr = p; });
-  cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') F.ptr = null; });
-  new ResizeObserver(F.layout).observe(cv);
-  new IntersectionObserver(es => { F.visible = es[0].isIntersecting; }).observe(cv);
-  return F;
-}
-const heroField = field($('#glyphs'), {
-  cols: W => W < 380 ? 50 : W < 470 ? 60 : 72, radius: .13, intro: true,
-  zone: (dx, dy) => dx * dx + dy * dy < .25,
-  cover: (cols, rows, H, oy, chh) => (x, y) => {
-    let s = 0;
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++){
-      const u = Math.min(N - 1, ((x + (i + .5) / 3) / cols * N) | 0), v = Math.min(N - 1, (((oy + (y + (j + .5) / 3) * chh) / H) * N) | 0);
-      s += bits[v * N + u];
-    }
-    return s / 9;
-  },
-  colors: () => col,
-});
-/* faint code glyphs trailing the pointer across the page */
-const trail = $('#trail'), tctx = trail.getContext('2d'), hot = new Map(), TC = 14, TR = 22;
-let TW = 0, TH = 0;
-function sizeTrail(){ const d = Math.min(2, devicePixelRatio || 1); TW = innerWidth; TH = innerHeight; trail.width = TW * d; trail.height = TH * d; tctx.setTransform(d, 0, 0, d, 0, 0); tctx.font = '500 12px "Martian Mono", monospace'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; }
-if (!reduce && matchMedia('(pointer: fine)').matches){
-  sizeTrail(); addEventListener('resize', sizeTrail);
-  addEventListener('pointermove', e => {
-    const ci = Math.floor(e.clientX / TC), cj = Math.floor(e.clientY / TR);
-    for (let dj = -1; dj <= 1; dj++) for (let di = -2; di <= 2; di++){
-      if (Math.random() < .55) continue;
-      hot.set(`${ci + di},${cj + dj}`, { i: ci + di, j: cj + dj, h: .9 - (Math.abs(di) + Math.abs(dj)) * .18, g: rnd(SYMS) });
-    }
-  }, { passive: true });
-}
-function drawTrail(){
-  if (!hot.size) return;
-  tctx.clearRect(0, 0, TW, TH); tctx.fillStyle = col.faint;
-  for (const [k, c] of hot){
-    c.h *= .93; if (c.h < .04){ hot.delete(k); continue; }
-    if (Math.random() < .2) c.g = rnd(SYMS);
-    tctx.globalAlpha = c.h; tctx.fillText(c.g, c.i * TC + TC / 2, c.j * TR + TR / 2);
-  }
-  tctx.globalAlpha = 1;
-  if (!hot.size) tctx.clearRect(0, 0, TW, TH);
-}
-function loop(now){ requestAnimationFrame(loop); if (document.hidden) return; heroField.draw(now); drawTrail(); }
+/* ---------- videos play only while on screen ---------- */
+const vio = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting && !reduce){ if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+}), { threshold: .35 });
+$$('video.autoplay').forEach(v => vio.observe(v));
 
-const themeChanged = () => { readColors(); if (!shadeTouched) shade = pageDark() ? 'dark' : 'light'; renderColor(); };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
-new MutationObserver(themeChanged).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
-let saved = null; try { saved = localStorage.getItem('miyu-lang-chosen'); } catch (e) {}
-readColors();
-// 手动选过的照选的；没选过的照浏览器语言：中文的显示中文，别的显示英文
-const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
-setLang(saved === 'en' || saved === 'zh' ? saved : browserLang.startsWith('zh') ? 'zh' : 'en');
-initiallyShown.forEach(el => revealers.forEach(f => f(el)));
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { heroField.layout(); }).catch(() => {});
-requestAnimationFrame(loop);
+/* ---------- hero previews: click the front one for full size, then ← → through all five ---------- */
+const SHOTS = [
+  ['assets/web-use.webp', { zh: '网页 · 对话中', en: 'Web · in a conversation' }],
+  ['assets/web-new.webp', { zh: '网页 · 新会话', en: 'Web · new session' }],
+  ['assets/web-settings.webp', { zh: '网页 · 设置', en: 'Web · settings' }],
+  ['assets/tui-use.webp', { zh: '终端 · 对话中', en: 'Terminal · in a conversation' }],
+  ['assets/tui-new.webp', { zh: '终端 · 新会话', en: 'Terminal · new session' }],
+];
+const lb = $('#lightbox'), lbImg = $('#lb-img');
+let lbI = 0;
+function lbShow(i){ lbI = (i + SHOTS.length) % SHOTS.length; lbImg.src = SHOTS[lbI][0]; lbImg.alt = L(SHOTS[lbI][1]); $('#lb-cap').textContent = `${lbI + 1} / ${SHOTS.length} · ${L(SHOTS[lbI][1])}`; }
+$$('.shot-wrap').forEach(s => s.addEventListener('click', () => {
+  if (!s.classList.contains('front')) return;      // the one behind swaps (hero.js); the one in front opens
+  lbShow(s.dataset.k === 'tui' ? 3 : 0); lb.showModal();
+}, { capture: true }));   // capture: runs before hero.js swaps the classes
+$('#lb-prev').addEventListener('click', () => lbShow(lbI - 1));
+$('#lb-next').addEventListener('click', () => lbShow(lbI + 1));
+$('#lb-close').addEventListener('click', () => lb.close());
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') lbShow(lbI - 1); if (e.key === 'ArrowRight') lbShow(lbI + 1); });
 })();
-</script>
 
+</script>
 </body>
 </html>

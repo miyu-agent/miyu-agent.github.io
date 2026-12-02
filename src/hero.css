@@ -1,0 +1,228 @@
+/* 首屏原型：左栏名字、标语、介绍、桌面版下载、终端版安装命令；右栏网页界面、终端界面两张倾斜的预览图。
+   字符画圆盘只在开场出现：打出「$ miyu」→ 解码 → 飞进左上角 logo。 */
+:root{
+  --paper:#f6f7f8; --ink:#0d0e10; --mute:#6f737a; --faint:#b4b7bc; --line:#dfe1e4; --panel:#eceef0; --card:#ffffff;
+  --edge:rgba(13,14,16,.16); --halo:rgba(13,14,16,.07); --grain:.035; --hatch:.5;
+  --f-mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --f-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --wrap:1240px; --ease:cubic-bezier(.2,.7,.2,1); --sp:0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113;
+  --edge:rgba(255,255,255,.14); --halo:rgba(255,255,255,.09); --grain:.06; --hatch:.35; color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0a0b0c; --ink:#eceef0; --mute:#878b92; --faint:#484b50; --line:#222428; --panel:#151618; --card:#101113;
+  --edge:rgba(255,255,255,.14); --halo:rgba(255,255,255,.09); --grain:.06; --hatch:.35; color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+
+/* the whole page reads 20% larger on wide screens (owner, 12-03); phones and small laptops stay at 1:1.
+   Only .page is zoomed: the intro layer and the lightbox are positioned in plain viewport pixels. */
+:root{--z:1}
+@media (min-width:1100px){:root{--z:1.1}}
+@media (min-width:1400px){:root{--z:1.2}}
+.page{zoom:var(--z)}
+
+:root:not([data-lang="en"]) [lang="en"],:root[data-lang="en"] [lang="zh"]{display:none!important}
+
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-sans);font-size:15px;line-height:1.6;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:var(--grain);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+button{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+figure{margin:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:768px){.wrap{padding-inline:32px}}
+.mono{font-family:var(--f-mono)}
+.ico{width:15px;height:15px;flex:none;fill:currentColor}
+.cur{display:inline-block;width:.58em;height:1.05em;background:currentColor;vertical-align:-.18em;margin-left:.08em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- nav ---------- */
+.nav{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-mono);font-weight:700;font-size:14px;letter-spacing:-.02em}
+.brand img{width:28px;height:28px}
+.nav-r{display:flex;align-items:center;gap:22px}
+.links{display:flex;align-items:center;gap:20px;font-size:12px;font-family:var(--f-mono)}
+.links a{text-decoration:none;color:var(--mute);transition:color .15s}
+.links a:hover{color:var(--ink)}
+.gh{display:inline-flex;align-items:center;gap:7px}
+.gh .ico{width:14px;height:14px}
+.seg{display:inline-flex;border:1px solid var(--line);font-family:var(--f-mono);font-size:11px;background:var(--card)}
+.seg button{all:unset;cursor:pointer;padding:5px 11px;color:var(--mute);transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(32px,5vw,80px);align-items:center;
+  min-height:calc(100svh / var(--z) - 70px);padding-block:clamp(24px,5vh,64px) clamp(72px,10vh,120px);position:relative}
+.copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--halo)}
+h1{font-family:var(--f-mono);font-weight:800;font-size:clamp(64px,8.6vw,124px);line-height:.92;letter-spacing:-.06em;margin:0 0 22px -.04em}
+h1 .cur{width:.42em;height:.78em;vertical-align:-.02em;margin-left:.06em;opacity:.9}
+.lead{font-weight:900;font-size:clamp(20px,2.3vw,30px);line-height:1.35;letter-spacing:.03em;margin:0 0 16px}
+.lead [lang="en"]{letter-spacing:-.01em;font-size:.86em}
+.lead i{font-style:normal;font-weight:400;color:var(--faint);margin:0 .3em}
+.lead span.ph{display:inline-block;white-space:nowrap}
+.intro{color:var(--mute);font-size:15px;line-height:1.8;max-width:34em;margin:0 0 30px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;position:relative;z-index:10}
+.btn{font-family:var(--f-mono);font-size:13px;font-weight:600;text-decoration:none;padding:13px 20px;border:1px solid var(--ink);display:inline-flex;align-items:center;gap:10px;transition:background .15s,color .15s;white-space:nowrap;cursor:pointer}
+.btn [lang="zh"]{font-family:var(--f-sans)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:transparent;color:var(--ink)}
+.btn:not(.solid):hover{background:var(--ink);color:var(--paper)}
+.btn svg{width:15px;height:15px;flex:none}
+.btn .os{fill:currentColor}
+
+/* download: the visitor's system first; Linux always asks which package (a browser cannot tell the distro) */
+.dl{position:relative;display:flex}
+.dl-main .caret{display:none;margin-left:-2px}
+.dl.ask .dl-main .caret{display:block}
+.dl.ask .dl-more{display:none}
+.dl-more{padding-inline:11px;border-left-color:color-mix(in srgb,var(--paper) 30%,var(--ink))}
+.dl-main[aria-expanded="true"] .caret,.dl-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dl-menu{position:absolute;left:0;top:calc(100% + 6px);min-width:340px;background:var(--card);border:1px solid var(--ink);box-shadow:5px 5px 0 var(--faint);
+  font-family:var(--f-mono);font-size:12px;padding:6px 0;animation:pop .16s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.dl-menu [lang="zh"]{font-family:var(--f-sans)}
+.dl-menu h4{margin:0;padding:9px 14px 5px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.dl-menu h4 .ico{width:14px;height:14px}
+.dl-menu h4 .sub{font-weight:400;color:var(--mute);font-size:10.5px}
+.dl-menu h4 .arch{margin-left:auto}
+.dl-menu a{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 36px;text-decoration:none;color:var(--ink);font-family:var(--f-sans);font-size:13px}
+.dl-menu a .ico{width:15px;height:15px;margin-left:-22px;opacity:.85}
+.dl-menu a small{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--mute)}
+.dl-menu a:hover,.dl-menu a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.dl-menu a:hover small,.dl-menu a:focus-visible small{color:inherit;opacity:.7}
+.dl-menu a .hint{font-size:10px;border:1px solid currentColor;padding:0 5px;opacity:.7;white-space:nowrap}
+.dl-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.dl-menu .arch{display:inline-flex;border:1px solid var(--line)}
+.dl-menu .arch button{all:unset;cursor:pointer;padding:1px 7px;font-family:var(--f-mono);font-size:10px;font-weight:400;color:var(--mute)}
+.dl-menu .arch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.dl-menu a.all{padding-left:14px;color:var(--mute);font-size:12px}
+
+/* terminal edition: its own titled box so nobody mistakes the one-liner for the desktop app */
+.install{width:100%;max-width:560px;border:1px solid var(--line);background:var(--card);font-family:var(--f-mono)}
+/* one header row: the "terminal" label (fixed) then the install tabs (scroll sideways on phones) */
+.install-h{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.install-t{display:flex;align-items:center;gap:7px;flex:none;padding:0 12px;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:700;white-space:nowrap}
+.install-t b{font-weight:700;letter-spacing:-.04em}
+.install-t [lang="zh"]{font-family:var(--f-sans);font-size:12px}
+.tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;font-size:11px;padding:7px 12px;color:var(--mute);border-right:1px solid var(--line);white-space:nowrap;transition:color .15s,background .15s}
+.tabs button [lang="zh"]{font-family:var(--f-sans)}
+.tabs button[aria-selected="true"]{color:var(--ink);background:var(--panel)}
+.tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cmd{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px}
+.cmd code{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;padding-block:2px}
+.cmd code::before{content:"$ ";color:var(--faint)}
+.cmd code.ps::before{content:"PS> "}
+.copybtn{all:unset;cursor:pointer;font-size:10.5px;color:var(--mute);border:1px solid var(--line);padding:4px 8px;flex:none;transition:color .15s,border-color .15s}
+.copybtn:hover{color:var(--ink);border-color:var(--ink)}
+.copybtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:20px;font-family:var(--f-mono);font-size:11.5px;color:var(--mute)}
+.meta a{text-decoration:none;transition:color .15s}
+.meta a:hover{color:var(--ink)}
+.meta [lang="zh"]{font-family:var(--f-sans)}
+.tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);padding:4px 10px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.tag b{font-size:12px;font-weight:700}
+.tag span{font-size:10.5px;color:var(--mute)}
+
+/* ---------- two previews: web in front, terminal behind; click the one behind to swap ---------- */
+.visual{position:relative;aspect-ratio:1/.9;min-width:0}
+.shot-wrap{position:absolute;width:var(--w);left:var(--x);top:var(--y);z-index:var(--z);
+  transform:rotate(calc(var(--r) * (1 - var(--sp)))) translateY(calc(var(--sp) * var(--dy)));transform-origin:50% 50%;
+  transition:left .25s var(--ease),top .25s var(--ease)}
+html.swapping .shot-wrap{transition:left .7s var(--ease),top .7s var(--ease),width .7s var(--ease),transform .7s var(--ease)}
+.shot-wrap.front{--w:82%;--x:0%;--y:40%;--r:-3deg;--z:3;--dy:-18px}
+.shot-wrap.back{--w:74%;--x:26%;--y:3%;--r:3.5deg;--z:2;--dy:-48px;cursor:pointer}
+.shot-wrap.back:hover{--y:1%}
+.shot-wrap::before{content:"";position:absolute;inset:0;transform:translate(12px,12px);z-index:-1;
+  background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,transparent 1.4px 7px);opacity:var(--hatch)}
+.shot{position:relative;border:1px solid var(--edge);background:var(--card);box-shadow:0 30px 60px -30px rgba(0,0,0,.4)}
+.shot img{width:100%;height:auto}
+.shot-wrap figcaption{position:absolute;left:-1px;bottom:100%;font-family:var(--f-mono);font-size:10.5px;padding:3px 9px;background:var(--ink);color:var(--paper);white-space:nowrap}
+.shot-wrap figcaption [lang="zh"]{font-family:var(--f-sans)}
+.shot-wrap.back figcaption{background:var(--card);color:var(--mute);border:1px solid var(--line);border-bottom:0}
+.shot-wrap.back:hover figcaption{color:var(--ink)}
+.shot-wrap.back:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+.card{position:absolute;z-index:4;background:var(--card);border:1px solid var(--ink);padding:10px 14px;font-family:var(--f-mono);
+  box-shadow:4px 4px 0 var(--ink);transform:rotate(var(--r));white-space:nowrap}
+.card b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+.card b[lang="zh"]{font-family:var(--f-sans)}
+.card span{font-size:10.5px;color:var(--mute)}
+.card.c1{--r:-4deg;left:-3%;top:11%}
+
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;color:var(--mute);
+  opacity:calc(1 - var(--sp) * 2.2);white-space:nowrap;text-decoration:none}
+.cue [lang="zh"]{font-family:var(--f-sans)}
+.cue b{display:inline-block;font-weight:400;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(4px)}}
+
+/* ---------- intro layer ---------- */
+#disc{position:fixed;left:0;top:0;z-index:40;transform-origin:0 0;pointer-events:none;display:none}
+html.pre #disc,html.flying #disc{display:block}
+html.flying #disc{transition:transform .85s cubic-bezier(.55,0,.15,1),opacity .3s linear .55s;opacity:0}
+.bootline{position:fixed;z-index:41;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:15px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .35s}
+html.pre .bootline.on{opacity:1}
+
+/* below the hero: stand-in for the existing chapters */
+.next{border-top:1px solid var(--line);padding-block:96px 140px}
+.next h2{font-weight:900;font-size:clamp(26px,3.4vw,40px);margin:0 0 14px;letter-spacing:.02em}
+.next p{color:var(--mute);margin:0;max-width:40em}
+.next .chaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.next .chaps span{font-size:12.5px;padding:6px 12px;border:1px dashed var(--faint);color:var(--mute)}
+.fadein{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.fadein.in{opacity:1;transform:none}
+
+/* ---------- intro states ----------
+   html.pre: only the disc (and the typed command) on screen. Removing .pre lets each .rv fade up in order (--i).
+   html.instant kills every transition (skip / no intro). */
+.rv{transition:opacity .6s var(--ease) calc(var(--i,0) * 75ms),transform .75s var(--ease) calc(var(--i,0) * 75ms)}
+html.pre .rv{opacity:0;transform:translateY(18px)}
+.nav > *{transition:opacity .5s var(--ease) .35s}
+.nav .brand img{transition:opacity .3s linear .5s}
+html.pre .nav > *{opacity:0}
+html.pre .nav .brand img{opacity:0}
+html.pre .shot-wrap.front{opacity:0;transform:translate(-8%,22%) rotate(-12deg)}
+html.pre .shot-wrap.back{opacity:0;transform:translate(10%,-14%) rotate(12deg)}
+html:not(.settled) .shot-wrap{transition:opacity .55s var(--ease) var(--d),transform 1s cubic-bezier(.2,.9,.25,1.04) var(--d)}
+.shot-wrap.back{--d:.05s}
+.shot-wrap.front{--d:.2s}
+html.pre .card{opacity:0;transform:rotate(var(--r)) scale(.7)}
+html:not(.settled) .card{transition:opacity .35s var(--ease) .8s,transform .5s cubic-bezier(.3,1.6,.5,1) .8s}
+html.pre .cue{opacity:0}
+html:not(.settled) .cue{transition:opacity .5s .9s}
+html.pre body{overflow:hidden}
+html.instant *,html.instant *::before{transition:none!important}
+
+/* ---------- narrow ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;min-height:0;gap:64px;padding-bottom:96px}
+  .visual{max-width:640px;width:100%;margin-inline:auto}
+  .cue{display:none}
+}
+@media (max-width:640px){
+  .links a:not(.gh){display:none}
+  .links .gh{font-size:0;gap:0}
+  .intro{font-size:14px}
+  .cta{gap:8px}
+  .btn{padding:12px 13px;font-size:12px;gap:8px;flex:1 1 auto;justify-content:center}
+  .dl{flex:1 1 auto}
+  .dl-more{flex:none}
+  .dl-menu{min-width:0;width:min(340px,calc(100vw - 32px))}
+  .visual{aspect-ratio:1/.98}
+  .shot-wrap.front{--w:92%;--y:44%}
+  .shot-wrap.back{--w:84%;--x:16%;--y:7%}
+  .card.c1{left:auto;right:-1%;top:auto;bottom:-3%}
+  .card{padding:8px 10px}
+  .card span{font-size:9.5px}
+}
+@media (prefers-reduced-motion:reduce){.cur,.cue b{animation:none}}

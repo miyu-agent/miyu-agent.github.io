@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miyu</title>
+<link rel="icon" href="../assets/logo/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/logo/logo-180.png">
+<meta name="description" content="Miyu: a user-friendly, ultra-light, full-featured agent harness. 简单易上手、界面干净、占用极低的 Agent Harness。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+__CSS__
+</style>
+<script>
+/* 在第一帧之前决定放不放入场动画，免得页面先闪一下完整内容。
+   同一次浏览只放一次（sessionStorage）。 */
+(() => {
+  const r = document.documentElement;
+  try { const l = localStorage.getItem('miyu-lang-chosen'); r.dataset.lang = l || (/^zh/i.test(navigator.language) ? 'zh' : 'en'); } catch (e) { r.dataset.lang = 'zh'; }
+  const DEMO_ALWAYS = false;
+  let seen = false; try { seen = sessionStorage.getItem('miyu-intro-seen') === '1'; } catch (e) {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && !document.hidden && (DEMO_ALWAYS || !seen)) { r.classList.add('pre'); history.scrollRestoration = 'manual'; }
+})();
+</script>
+</head>
+<body>
+<div class="page">
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="#"><img id="brand-logo" src="../assets/logo/logo-64.png" width="64" height="64" alt="">miyu</a>
+    <div class="nav-r">
+      <div class="links">
+        <a href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/README.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/README.md"><span lang="zh">文档</span><span lang="en">Docs</span></a>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub</a>
+      </div>
+      <div class="seg" role="group" aria-label="语言 / Language"><button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="copy">
+      <p class="eyebrow rv" style="--i:0"><i></i>Miyu Agent Harness</p>
+      <h1 class="rv" style="--i:1">Miyu<span class="cur" aria-hidden="true"></span></h1>
+      <p class="lead rv" style="--i:2">
+        <span lang="zh"><span class="ph">用户友好</span><i>/</i><span class="ph">极致轻量</span><i>/</i><span class="ph">功能完备</span></span>
+        <span lang="en"><span class="ph">User-friendly</span><i>/</i><span class="ph">Ultra-light</span><i>/</i><span class="ph">Full-featured</span></span>
+      </p>
+      <p class="intro rv" style="--i:3">
+        <span lang="zh">一个简单易上手、界面干净、占用极低的 Agent Harness。记忆、知识库、子代理、Skills、MCP 开箱即用，装上软件包还能接入通讯平台、语音助手等能力。</span>
+        <span lang="en">An agent harness that is easy to pick up, clean and extremely light. Memory, knowledge bases, subagents, Skills and MCP work out of the box, and packages add chat platforms, a voice assistant and more.</span>
+      </p>
+      <div class="cta rv" style="--i:4">
+        <div class="dl" id="dl">
+          <a class="btn solid dl-main" id="dl-main" href="https://github.com/miyu-agent/miyu/releases">
+            <svg class="ico os" viewBox="0 0 24 24" aria-hidden="true"><path id="dl-os-icon"/></svg>
+            <span lang="zh">下载 <span data-os-name>Linux</span> 桌面版</span><span lang="en">Desktop app for <span data-os-name>Linux</span></span>
+            <svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </a>
+          <button class="btn solid dl-more" id="dl-more" aria-haspopup="true" aria-expanded="false" aria-label="其他系统 / Other systems"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+          <div class="dl-menu" id="dl-menu" hidden></div>
+        </div>
+        <a class="btn" href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/guide/quickstart.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/guide/quickstart.md"><span lang="zh">快速上手</span><span lang="en">Quick start</span> →</a>
+      </div>
+      <div class="install rv" style="--i:5">
+        <div class="install-h">
+          <div class="install-t"><b>&gt;_</b><span lang="zh">终端版</span><span lang="en">Terminal</span></div>
+          <div class="tabs" role="tablist" aria-label="终端版安装方式 / Install the terminal edition">
+          <button role="tab" data-k="script" aria-selected="true"><span lang="zh">安装脚本</span><span lang="en">Script</span></button>
+          <button role="tab" data-k="win" aria-selected="false">Windows</button>
+          <button role="tab" data-k="aur" aria-selected="false">AUR</button>
+          <button role="tab" data-k="brew" aria-selected="false">Homebrew</button>
+          </div>
+        </div>
+        <div class="cmd"><code id="cmd"></code><button class="copybtn" id="copy">copy</button></div>
+      </div>
+      <div class="meta rv" style="--i:6">
+        <span class="tag"><b lang="zh">开源</b><b lang="en">Open source</b><span>AGPL-3.0</span></span>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub</a>
+      </div>
+    </div>
+
+    <div class="visual" id="visual">
+      <figure class="shot-wrap front" data-k="web" tabindex="-1">
+        <figcaption><span lang="zh">网页界面</span><span lang="en">Web UI</span></figcaption>
+        <div class="shot"><img src="../assets/web-use.webp" width="2479" height="1334" alt="Miyu 网页界面：对话中" decoding="async"></div>
+      </figure>
+      <figure class="shot-wrap back" data-k="tui" tabindex="0" role="button" aria-label="切到终端界面 / Show the terminal UI">
+        <figcaption><span lang="zh">终端界面</span><span lang="en">Terminal UI</span></figcaption>
+        <div class="shot"><img src="../assets/tui-use.webp" width="2540" height="1389" alt="Miyu 终端界面：对话中" decoding="async"></div>
+      </figure>
+      <div class="card c1" id="card1"><b lang="zh">开箱即用</b><b lang="en">Ready out of the box</b><span>memory · subagents · skills · mcp</span></div>
+    </div>
+    <a class="cue" href="#next"><span lang="zh">$ 往下滚继续</span><span lang="en">$ scroll to continue</span> <b>↓</b></a>
+  </section>
+</div>
+
+__CHAPTERS__
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="大图 / Full size">
+  <img id="lb-img" alt="">
+  <div class="lb-bar">
+    <button id="lb-prev" aria-label="上一张 / Previous">←</button>
+    <span class="tiny" id="lb-cap"></span>
+    <button id="lb-next" aria-label="下一张 / Next">→</button>
+    <button id="lb-close" aria-label="关闭 / Close">esc ✕</button>
+  </div>
+</dialog>
+
+<!-- intro only: the glyph disc and the typed command; both leave once the page is up -->
+<canvas id="disc" aria-hidden="true"></canvas>
+<div class="bootline" id="bootline" aria-hidden="true"><span class="p">$ </span><span id="boottxt"></span><i class="cur"></i></div>
+
+
+<script>
+__JS__
+</script>
+</body>
+</html>

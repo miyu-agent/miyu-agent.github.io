@@ -1,0 +1,251 @@
+<main id="next">
+
+<!-- 01 lightweight: data comes from the 12-01 benchmark round -->
+<section class="chap" id="c-light">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>01</b><span lang="zh">轻量</span><span lang="en">Lightweight</span></p>
+      <h2><span lang="zh">占用极低，极速运行。</span><span lang="en">Tiny footprint. Fast all the way.</span></h2>
+      <p><span lang="zh">和主流 Agent Harness 在同一台机器、同一套条件下对比内存和 CPU 占用。</span><span lang="en">Memory and CPU use, side by side with popular agent harnesses on the same machine under the same conditions.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="panel chart">
+        <div class="chart-h">
+          <div class="seg" role="group" aria-label="指标 / Metric" id="metric"><button data-m="mem" aria-pressed="true"><span lang="zh">内存</span><span lang="en">Memory</span></button><button data-m="cpu" aria-pressed="false">CPU</button></div>
+          <span class="tiny" id="unit"></span>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="axis" id="axis"><span></span><div></div></div>
+        <span class="datenote"><span lang="zh">2026 年 10 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured October 2026; updates when the new benchmark round is done</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 under load -->
+<section class="chap wide" id="c-stress">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>02</b><span lang="zh">极端负载</span><span lang="en">Under load</span></p>
+      <h2><span lang="zh">极端负载下也能快速运行。</span><span lang="en">Still fast under extreme load.</span></h2>
+      <p><span lang="zh">电脑卡住的时候，正是需要 Agent 来修的时候。CPU、内存、硬盘一起被压满时，Miyu 照样能启动、能打字、能执行命令。</span><span lang="en">When your computer is stuck is exactly when you need an agent to fix it. With CPU, memory and disk all saturated, Miyu still starts, still takes your typing, still runs commands.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="panel">
+        <div class="duel" id="duel"></div>
+        <span class="datenote"><span lang="zh">2026 年 11 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured November 2026; updates when the new benchmark round is done</span></span>
+        <details class="method"><summary><span lang="zh">测试方法</span><span lang="en">How it was measured</span></summary><p><span lang="zh">测试机是 8 核 16 线程、22G 内存的 Ryzen 7 8745HS。交互速度量了空载和三种压力：CPU 超订是 256 个线程烧 CPU，2000 线程是 2000 个线程每 1 毫秒醒一次，全叠加是整机压满：128 个线程烧 CPU，1000 个线程抢调度，32 个进程不停 fork，32 对线程来回切换，同时还有占内存和写盘的程序，平均负载约 830；cat 是同时开着的最简单的终端程序，当参照，空载为终端去掉按键等待后的复测值。吞吐是 50、200 个会话同时不停地跑；内存是 50、200 个会话各跑 5 轮、歇 10 秒后量的。pi 一个会话一个进程，200 个会话内存不够、开不起来，这两项是推算的：50 个会话时它已用满约 13 个 CPU 线程，10→50 个会话吞吐只从 81 涨到 117 轮/秒，200 个会话也就约 120 轮/秒；内存按 50 个会话的 3.6 GB 乘 4。万轮是一个会话连着跑 1 万轮，按当时上下文的大小分档，量每一步扣掉模型以后各家自己花的时间：跑工具、整理历史、拼请求；dsh 到不了 17 万 token 就压缩了。五家接同一个本地假模型、跑同一套工具调用，比的只是 harness 本身。</span><span lang="en">Test machine: Ryzen 7 8745HS, 8 cores / 16 threads, 22 GB RAM. Interaction speed is measured idle and under three loads: CPU ×16 is 256 threads burning CPU, 2k threads is 2,000 threads waking every millisecond, and all at once saturates the whole machine with 128 threads burning CPU, 1,000 threads fighting over the scheduler, 32 processes forking nonstop and 32 thread pairs ping-ponging, plus programs hogging memory and writing to disk, for a load average around 830; cat is the simplest terminal program, run alongside as a reference, and the idle figure is a retest after the TUI dropped its keypress wait. Throughput runs 50 and 200 sessions at once; memory is measured after 50 and 200 sessions each run 5 turns and sit idle for 10 seconds. pi runs one process per session and runs out of memory before 200, so both of its figures are estimates: at 50 sessions it already saturates about 13 CPU threads, and going from 10 to 50 sessions only lifted it from 81 to 117 turns/s, so 200 sessions lands around 120 turns/s; memory is 4× the 3.6 GB measured at 50. The 10,000-turn test runs one session nonstop and times each step by context size, minus the model: running tools, tidying history, building the request; dsh compacts before reaching 170k tokens. All five use the same local fake model and the same tool calls, so only the harness itself is measured.</span></p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 personas + memory: real screenshot -->
+<section class="chap" id="c-persona">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>03</b><span lang="zh">人格与记忆</span><span lang="en">Personas &amp; memory</span></p>
+      <h2><span lang="zh">创建独属于你的人格。</span><span lang="en">Create a persona that's yours alone.</span></h2>
+      <p><span lang="zh">开箱即用的记忆功能让 Agent 随你一起成长，真正认识你。</span><span lang="en">Memory works out of the box, so the agent grows with you and really gets to know you.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu persona</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="stack">
+        <figure class="frame" style="--r:-.6deg"><img class="t-light" src="media/memory-turn-light.webp" width="1600" height="514" alt="对 Miyu 说了自己的习惯，它用两次 Remember 记下了两条记忆" loading="lazy" decoding="async"><img class="t-dark" src="media/memory-turn-dark.webp" width="1600" height="514" alt="对 Miyu 说了自己的习惯，它用两次 Remember 记下了两条记忆" loading="lazy" decoding="async"></figure>
+        <figure class="frame sub" style="--r:.8deg"><figcaption><span lang="zh">设置 · 记忆</span><span lang="en">Settings · Memory</span></figcaption><img class="t-light" src="media/memory-list-light.webp" width="1440" height="540" alt="设置里的记忆列表，能看到刚记下的两条" loading="lazy" decoding="async"><img class="t-dark" src="media/memory-list-dark.webp" width="1440" height="540" alt="设置里的记忆列表，能看到刚记下的两条" loading="lazy" decoding="async"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 presets: interactive, the real four presets and groups -->
+<section class="chap flip" id="c-preset">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>04</b><span lang="zh">预设</span><span lang="en">Presets</span></p>
+      <h2><span lang="zh">自定义预设，选择你想要的功能，关闭你不需要的一切。</span><span lang="en">Pick the features you want with presets. Switch off everything you don't.</span></h2>
+      <p><span lang="zh">关掉的功能不会写进提示词，模型看不到，也不占上下文。</span><span lang="en">Whatever is switched off never reaches the prompt, so the model never sees it and it costs no context.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu preset</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="panel">
+        <div class="seg wide" role="group" aria-label="预设 / Preset" id="presets"></div>
+        <div class="ptree" id="tools"></div>
+        <span class="tiny" id="loadtxt"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 rendering: real recording -->
+<section class="chap" id="c-render">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>05</b><span lang="zh">渲染</span><span lang="en">Rendering</span></p>
+      <h2><span lang="zh">丰富的渲染效果。</span><span lang="en">Rich rendering.</span></h2>
+      <p><span lang="zh">公式、Markdown、Mermaid、图片，边输出边渲染。</span><span lang="en">Math, Markdown, Mermaid and images, rendered as the answer streams in.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame flat"><video class="autoplay" src="media/render.mp4" poster="media/render-poster.jpg" width="1280" height="800" muted loop playsinline preload="none" aria-label="Miyu 网页界面流式输出一段回答，公式、表格、代码和 Mermaid 流程图边输出边渲染"></video></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 06 shell: real recording (existing) -->
+<section class="chap flip" id="c-shell">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>06</b><span lang="zh">终端集成</span><span lang="en">Shell</span></p>
+      <h2><span lang="zh">终端无缝集成，彻底改变终端工作流。</span><span lang="en">Lives in your shell. A new way to work in the terminal.</span></h2>
+      <p><span lang="zh">在 shell 里直接提问，Agent 执行命令、回答问题，答完把提示符还给你。</span><span lang="en">Ask right in your shell. The agent runs commands, answers, and hands the prompt back when it's done.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu shellhook</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame dark flat"><video class="autoplay" src="../assets/shell.mp4" poster="../assets/shell-poster.jpg" width="1086" height="718" muted loop playsinline preload="none" aria-label="在 fish 里直接问电脑状况，Agent 在 shell 里执行命令、回答，答完把提示符还回来"></video></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 07 colours: real screenshots, one per colour source -->
+<section class="chap" id="c-color">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>07</b><span lang="zh">配色</span><span lang="en">Colors</span></p>
+      <h2><span lang="zh">配色自动切换，无缝融入桌面主题。</span><span lang="en">Colors switch on their own to match your desktop theme.</span></h2>
+      <p><span lang="zh">跟随人格的头像或桌面壁纸取色，深浅色跟着系统走。</span><span lang="en">Colors follow your persona's avatar or your wallpaper. Light and dark follow the system.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="seg wide csrc" role="group" aria-label="配色来源 / Color source">
+        <button data-c="persona-blue" aria-pressed="true"><i style="background:#3d6fd8"></i><span lang="zh">跟随人格 · 蓝色头像</span><span lang="en">Follow persona · blue avatar</span></button>
+        <button data-c="persona-orange" aria-pressed="false"><i style="background:#e8742c"></i><span lang="zh">跟随人格 · 橙色头像</span><span lang="en">Follow persona · orange avatar</span></button>
+        <button data-c="wallpaper" aria-pressed="false"><i style="background:#3f9a5a"></i><span lang="zh">跟随壁纸 · 绿色壁纸</span><span lang="en">Follow wallpaper · green wallpaper</span></button>
+      </div>
+      <figure class="frame swap" style="--r:-.5deg" id="cframe"><div data-c="persona-blue"><img class="t-light" src="media/color-persona-blue-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="media/color-persona-blue-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div><div data-c="persona-orange" hidden><img class="t-light" src="media/color-persona-orange-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="media/color-persona-orange-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div><div data-c="wallpaper" hidden><img class="t-light" src="media/color-wallpaper-light.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"><img class="t-dark" src="media/color-wallpaper-dark.webp" width="1600" height="800" alt="同一个会话在不同配色来源下的样子" loading="lazy" decoding="async"></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 08 messaging: interactive phone (real QQ / Telegram screenshots need a real phone) -->
+<section class="chap flip" id="c-im">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>08</b><span lang="zh">通讯平台</span><span lang="en">Messaging</span></p>
+      <h2><span lang="zh">接入通讯平台，用手机也能远程对话 Agent 执行任务。</span><span lang="en">Connect your chat apps and hand the agent tasks from your phone.</span></h2>
+      <p><span lang="zh">支持 QQ 和 Telegram，私聊、群聊都能用。</span><span lang="en">Works with QQ and Telegram, in direct chats and groups.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu im</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <div class="im">
+        <div class="phone">
+          <div class="phone-h"><div><b id="chat-title"></b> <span class="tiny" id="chat-sub"></span></div><span class="tiny" id="chat-plat"></span></div>
+          <div class="feed" id="feed" aria-live="polite"></div>
+        </div>
+        <div class="im-side">
+          <div class="seg" role="group" aria-label="平台 / Platform" id="plat"><button data-p="qq" aria-pressed="true">QQ</button><button data-p="tg" aria-pressed="false">Telegram</button></div>
+          <div class="seg" role="group" aria-label="聊天 / Chat" id="chat-tabs"><button data-c="0" aria-pressed="true"><span lang="zh">私聊</span><span lang="en">Direct</span></button><button data-c="1" aria-pressed="false"><span lang="zh">群聊</span><span lang="en">Group</span></button></div>
+          <h4 id="chat-hint"></h4>
+          <div class="chips" id="chat-chips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 packages: real market screenshot + the SDK -->
+<section class="chap" id="c-market">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker"><b>09</b><span lang="zh">软件市场</span><span lang="en">Packages</span></p>
+      <h2><span lang="zh">高度可自定义，从软件市场发现更多扩展软件，或者开发你自己的。</span><span lang="en">Make it yours. Find more extensions in the market, or build your own.</span></h2>
+      <p><span lang="zh">Python、Rust 开发包，几行代码就是一件新工具。</span><span lang="en">Python and Rust SDKs: a few lines make a new tool.</span></p>
+      <button class="cli"><span class="dim">$ </span><code>miyu pkg</code><span class="cp">copy</span></button>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame" style="--r:.5deg"><img class="t-light" src="media/market-list-light.webp" width="1600" height="1176" alt="设置里的软件市场：官方和社区的扩展，点一下就能安装" loading="lazy" decoding="async"><img class="t-dark" src="media/market-list-dark.webp" width="1600" height="1176" alt="设置里的软件市场：官方和社区的扩展，点一下就能安装" loading="lazy" decoding="async"></figure>
+      <pre class="snip"><span class="c"># my_ext.py</span>
+<span class="s">@ext.tool</span>("hello_greet", "Greet someone by name.", schema)
+<span class="k">def</span> greet(args, call):
+    <span class="k">return</span> f"Hello, {args['name']}!"</pre>
+    </div>
+  </div>
+</section>
+
+<!-- the family: LiteMiyu and LiteMiyu Android -->
+<div class="family-h">
+  <div class="wrap">
+    <p class="kicker"><b>+</b><span lang="zh">Miyu 家族</span><span lang="en">The Miyu family</span></p>
+  </div>
+</div>
+
+<!-- 10 LiteMiyu -->
+<section class="chap fam" id="c-lite">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker big">Even More Lightweight</p>
+      <h2 class="bigname"><span class="nm">LiteMiyu</span><span class="sub"><span lang="zh">轻量到了另一个次元。</span><span lang="en">Lightweight, in another dimension.</span></span></h2>
+      <p><span lang="zh">从 Miyu 中提炼出来的 LiteMiyu 用低于 5 MB 的占用实现了功能完备且用户友好的 TUI Agent Harness。只有一个静态程序，你可以把它安装到几乎任何 POSIX 兼容的地方，例如路由器、Termux、甚至开发板。特有的应急模式完全运行于内存，不进行硬盘读写，在紧急情况下拯救你的设备。</span><span lang="en">Distilled from Miyu, LiteMiyu is a full-featured, user-friendly TUI agent harness that runs in under 5 MB. It is a single static program you can install almost anywhere POSIX-compatible: a router, Termux, even a dev board. Its rescue mode runs entirely in memory without touching the disk, so it can save your device when things go wrong.</span></p>
+      <div class="install mini">
+        <div class="install-h">
+          <div class="install-t"><b>&gt;_</b>LiteMiyu</div>
+          <div class="tabs" role="tablist" aria-label="LiteMiyu 安装方式 / Install LiteMiyu" data-cmds="lite">
+            <button role="tab" data-k="script" aria-selected="true"><span lang="zh">安装脚本</span><span lang="en">Script</span></button>
+            <button role="tab" data-k="aur" aria-selected="false">AUR</button>
+            <button role="tab" data-k="brew" aria-selected="false">Homebrew</button>
+          </div>
+        </div>
+        <div class="cmd"><code></code><button class="copybtn">copy</button></div>
+      </div>
+      <a class="more" href="https://github.com/miyu-agent/litemiyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>miyu-agent/litemiyu ↗</a>
+    </div>
+    <div class="chap-v rise">
+      <figure class="frame dark" style="--r:-.5deg"><img src="media/litemiyu-chat.webp" width="1837" height="1378" alt="LiteMiyu 终端界面：对话中" loading="lazy" decoding="async"></figure>
+      <div class="devices" aria-label="能运行的设备 / Runs on">
+        <span><span lang="zh">电脑</span><span lang="en">PCs</span></span>
+        <span>Mac</span>
+        <span><span lang="zh">路由器</span><span lang="en">Routers</span></span>
+        <span>Termux</span>
+        <span><span lang="zh">开发板</span><span lang="en">Dev boards</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 LiteMiyu Android (in development: the screen is a sketch, and says so) -->
+<section class="chap fam flip" id="c-phone">
+  <div class="wrap chap-g">
+    <div class="chap-t">
+      <p class="kicker big">Manage Your Phone <span class="soon"><span lang="zh">开发中</span><span lang="en">In development</span></span></p>
+      <h2><span lang="zh">手机里的文件，交给它来管。</span><span lang="en">Let it look after the files on your phone.</span></h2>
+      <p><span lang="zh">在手机上整理文件一直是件令人头疼的事情。基于 LiteMiyu 核心开发的安卓程序可以方便管理手机。</span><span lang="en">Sorting files on a phone has always been a headache. Built on the LiteMiyu core, this Android app makes managing your phone easy.</span></p>
+      <p><span lang="zh">它不需要在手机上安装整套 Linux，占用极低，尽可能让每一部手机都能运行。</span><span lang="en">It doesn't install a whole Linux system on your phone. It stays tiny, so that as many phones as possible can run it.</span></p>
+    </div>
+    <div class="chap-v rise">
+      <div class="handset">
+        <div class="hs-bar"><b>LiteMiyu</b><span class="tiny"><span lang="zh">界面示意</span><span lang="en">sketch</span></span></div>
+        <div class="hs-body">
+          <p class="hs-u"><span lang="zh">把下载里上个月的截图都挪到相册的 Screenshots 文件夹</span><span lang="en">Move last month's screenshots in Downloads into the Screenshots album</span></p>
+          <p class="hs-tool"><span class="mono">$ find Download -name 'Screenshot_202611*'</span></p>
+          <p class="hs-tool"><span class="mono">$ mv … Pictures/Screenshots/</span></p>
+          <p class="hs-a"><span lang="zh">挪好了，一共 37 张，下载文件夹里没有别的截图了。</span><span lang="en">Done: 37 screenshots moved, and none are left in Downloads.</span></p>
+        </div>
+        <div class="hs-in"><span>›</span><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <nav class="foot-links">
+        <a href="https://github.com/miyu-agent/miyu/blob/main/docs/zh/README.md" data-href-en="https://github.com/miyu-agent/miyu/blob/main/docs/en/README.md"><span lang="zh">文档</span><span lang="en">Docs</span></a>
+        <a class="gh" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>Miyu</a>
+        <a class="gh" href="https://github.com/miyu-agent/litemiyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>LiteMiyu</a>
+      </nav>
+      <span class="tiny">AGPL-3.0-or-later · © 2026 miyu-agent</span>
+    </div>
+  </div>
+</footer>
+
