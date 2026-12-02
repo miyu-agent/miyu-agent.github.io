@@ -206,7 +206,7 @@ html.instant *,html.instant *::before{transition:none!important}
 /* ---------- narrow ---------- */
 @media (max-width:980px){
   .hero{grid-template-columns:1fr;min-height:0;gap:64px;padding-bottom:96px}
-  .visual{max-width:640px;width:100%;margin-inline:auto}
+  .visual{max-width:640px;width:100%;margin:28px auto 0}   /* room for the caption tab above the back preview */
   .cue{display:none}
 }
 @media (max-width:640px){
