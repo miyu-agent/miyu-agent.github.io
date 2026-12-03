@@ -575,13 +575,13 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
 
 <main id="next">
 
-<!-- 01 lightweight: data comes from the 12-01 benchmark round -->
+<!-- 01 lightweight: data from the 12-01 benchmark round, "light use" item -->
 <section class="chap" id="c-light">
   <div class="wrap chap-g">
     <div class="chap-t">
       <p class="kicker"><b>01</b><span lang="zh">轻量</span><span lang="en">Lightweight</span></p>
       <h2><span lang="zh">占用极低，极速运行。</span><span lang="en">Tiny footprint. Fast all the way.</span></h2>
-      <p><span lang="zh">和主流 Agent Harness 在同一台机器、同一套条件下对比内存和 CPU 占用。</span><span lang="en">Memory and CPU use, side by side with popular agent harnesses on the same machine under the same conditions.</span></p>
+      <p><span lang="zh">把同一段半小时的真实使用记录交给每一家回放：同样的回答、同样的节奏、同样的工具耗时，比较干活时的内存和 CPU 占用。</span><span lang="en">Each harness replays the same 30 minutes of real use — same replies, same pacing, same tool timings — and we compare memory and CPU while it works.</span></p>
     </div>
     <div class="chap-v rise">
       <div class="panel chart">
@@ -591,7 +591,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
         </div>
         <div class="bars" id="bars"></div>
         <div class="axis" id="axis"><span></span><div></div></div>
-        <span class="datenote"><span lang="zh">2026 年 10 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured October 2026; updates when the new benchmark round is done</span></span>
+        <span class="datenote"><span lang="zh">2026 年 12 月测试，假模型、不连外网，两遍取平均；Miyu 为 2026.11.0-rc.8</span><span lang="en">Measured December 2026 with a fake model and no network, mean of two runs; Miyu 2026.11.0-rc.8</span></span>
       </div>
     </div>
   </div>
@@ -1169,18 +1169,25 @@ $$('.tabs[data-cmds="lite"]').forEach(tabs => {
   });
 });
 
-/* ---------- 01 lightweight: idle memory / CPU against other harnesses (November data until the new round is in) ---------- */
+/* ---------- 01 lightweight: resources while working (benchmark "light use": the same 30-minute real session replayed, fake model, mean of 2 runs) ---------- */
 const RUNS = [
-  { n: 'Miyu', mem: 11.3, cpu: 0.04, me: 1 },
-  { n: 'codex', mem: 48.7, cpu: 0.71 },
-  { n: 'pi', mem: 77.0, cpu: 5.12 },
-  { n: 'Claude Code', mem: 130.1, cpu: 20.9 },
-  { n: 'opencode', mem: 245.2, cpu: 25.05 },
-  { n: 'dsh', mem: 340.1, cpu: 20.0 },
+  { n: 'LiteMiyu', cpu: 15.0, mem: 4.7, me: 1 },
+  { n: 'Miyu', cpu: 24.6, mem: 24.2, me: 1 },
+  { n: 'pi', cpu: 41.3, mem: 140.1 },
+  { n: 'jcode', cpu: 42.7, mem: 97.0 },
+  { n: 'Claude Code', cpu: 40.3, mem: 294.9 },
+  { n: 'Kimi Code', cpu: 52.6, mem: 372.4 },
+  { n: 'opencode', cpu: 70.3, mem: 461.4 },
+  { n: 'codex', cpu: 118.4, mem: 487.3 },
+  { n: 'hermes agent', cpu: 102.2, mem: 488.8 },
+  { n: 'qwen-code', cpu: 129.2, mem: 643.4 },
+  { n: 'dsh', cpu: 172.1, mem: 966.0 },
+  { n: 'cline', cpu: 197.5, mem: 611.3 },
+  { n: 'ZCode', cpu: 277.8, mem: 2314.5 },
 ];
 const METRICS = {
-  mem: { max: 360, ticks: [0, 100, 200, 300], unit: ' MiB', note: { zh: 'MiB · 空闲时的匿名内存', en: 'MiB · anonymous memory at idle' } },
-  cpu: { max: 27, ticks: [0, 5, 10, 15, 20, 25], unit: ' ms/s', note: { zh: 'ms/s · 空闲时每秒占用的 CPU 时间', en: 'ms/s · CPU time per second at idle' } },
+  mem: { max: 2400, ticks: [0, 500, 1000, 1500, 2000], unit: ' MiB', note: { zh: 'MiB · 干活半小时里内存（PSS）的中位数', en: 'MiB · median memory (PSS) over 30 minutes of work' } },
+  cpu: { max: 290, ticks: [0, 50, 100, 150, 200, 250], unit: ' s', note: { zh: '秒 · 干活半小时用掉的 CPU 时间', en: 'seconds · CPU time used over 30 minutes of work' } },
 };
 let metric = 'mem', chartShown = reduce;
 const bars = $('#bars');
@@ -1189,9 +1196,11 @@ const barSpan = () => { const t = bars.querySelector('.track'); return Math.max(
 function renderChart(){
   const m = METRICS[metric];
   $('#unit').textContent = L(m.note);
-  bars.innerHTML = RUNS.map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric]}${m.unit}</span></span></div>`).join('');
+  bars.innerHTML = [...RUNS].sort((a, b) => a[metric] - b[metric]).map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric].toFixed(1)}${m.unit}</span></span></div>`).join('');
   const s = barSpan();
-  $('#axis div').innerHTML = m.ticks.map(v => `<span style="left:${(v / m.max * s).toFixed(1)}px">${v}</span>`).join('');
+  // thin the ticks out on narrow screens so the labels never touch
+  const step = m.ticks[1] / m.max * s < 36 ? 2 : 1;
+  $('#axis div').innerHTML = m.ticks.filter((v, i) => i % step === 0).map(v => `<span style="left:${(v / m.max * s).toFixed(1)}px">${v}</span>`).join('');
   growBars();
 }
 function growBars(){
