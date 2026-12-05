@@ -272,6 +272,7 @@ html.instant *,html.instant *::before{transition:none!important}
 .frame img,.frame video{width:100%;height:auto;display:block}
 .frame.dark{background:#101113}
 .frame.flat{transform:none}
+.frame.phone-clip{width:min(300px,78%);margin-inline:auto}
 html.js .rise:has(.flat){transform:translateY(48px)}
 html.js .rise.in:has(.flat){transform:none}
 /* screenshots come in a light and a dark copy; show the one that matches the page */
@@ -434,18 +435,6 @@ details.method p{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--m
 .devices > span::before{content:"";width:6px;height:6px;background:var(--ink)}
 .soon{font-family:var(--f-sans);font-size:10.5px;letter-spacing:.04em;text-transform:none;font-weight:500;border:1px solid var(--ink);padding:1px 7px;color:var(--ink)}
 
-/* phone sketch for LiteMiyu Android */
-.handset{width:min(320px,86%);margin-inline:auto;border:1px solid var(--ink);border-radius:30px;background:var(--card);padding:16px 14px 14px;box-shadow:10px 10px 0 -1px var(--panel),0 30px 60px -30px rgba(0,0,0,.4);transform:rotate(2deg)}
-.hs-bar{display:flex;justify-content:space-between;align-items:baseline;padding:4px 6px 12px;border-bottom:1px solid var(--line)}
-.hs-bar b{font-family:var(--f-mono);font-size:13px}
-.hs-body{display:flex;flex-direction:column;gap:10px;padding:14px 4px;min-height:300px;justify-content:flex-end;font-size:13px}
-.hs-body p{margin:0;line-height:1.55}
-.hs-u{align-self:flex-end;max-width:86%;background:var(--panel);padding:8px 11px}
-.hs-tool{font-size:11px;color:var(--mute);border-left:2px solid var(--line);padding-left:8px}
-.hs-tool .mono{font-size:10.5px}
-.hs-a{max-width:90%;padding:8px 11px;background:var(--ink);color:var(--paper)}
-.hs-in{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 12px;color:var(--mute);font-family:var(--f-mono);font-size:12px}
-.hs-in i{margin-left:auto;width:14px;height:14px;background:var(--ink)}
 
 /* footer */
 .foot{border-top:1px solid var(--line);padding-block:36px 40px}
@@ -785,7 +774,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 11 LiteMiyu Android (in development: the screen is a sketch, and says so) -->
+<!-- 11 LiteMiyu Android (in development: a real screen recording from the phone, the status bar cropped off) -->
 <section class="chap fam flip" id="c-phone">
   <div class="wrap chap-g">
     <div class="chap-t">
@@ -795,16 +784,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
       <p><span lang="zh">它不需要在手机上安装整套 Linux，占用极低，尽可能让每一部手机都能运行。</span><span lang="en">It doesn't install a whole Linux system on your phone. It stays tiny, so that as many phones as possible can run it.</span></p>
     </div>
     <div class="chap-v rise">
-      <div class="handset">
-        <div class="hs-bar"><b>LiteMiyu</b><span class="tiny"><span lang="zh">界面示意</span><span lang="en">sketch</span></span></div>
-        <div class="hs-body">
-          <p class="hs-u"><span lang="zh">把下载里上个月的截图都挪到相册的 Screenshots 文件夹</span><span lang="en">Move last month's screenshots in Downloads into the Screenshots album</span></p>
-          <p class="hs-tool"><span class="mono">$ find Download -name 'Screenshot_202611*'</span></p>
-          <p class="hs-tool"><span class="mono">$ mv … Pictures/Screenshots/</span></p>
-          <p class="hs-a"><span lang="zh">挪好了，一共 37 张，下载文件夹里没有别的截图了。</span><span lang="en">Done: 37 screenshots moved, and none are left in Downloads.</span></p>
-        </div>
-        <div class="hs-in"><span>›</span><i></i></div>
-      </div>
+      <figure class="frame dark flat phone-clip"><video class="autoplay" src="assets/media/litemiyu-android.mp4" poster="assets/media/litemiyu-android-poster.jpg" width="580" height="1208" muted loop playsinline preload="none" aria-label="LiteMiyu 安卓端录屏：问它在什么环境、它是谁，它查过机器以后列出环境并做自我介绍 / LiteMiyu on Android: asked where it runs and who it is, it checks the device and answers"></video></figure>
     </div>
   </div>
 </section>
