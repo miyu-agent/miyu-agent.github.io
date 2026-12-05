@@ -83,38 +83,8 @@ html.js .rise.in:has(.flat){transform:none}
 .axis div{border-top:1px solid var(--line);position:relative;height:18px}
 .axis div span{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--f-mono);font-size:10px;color:var(--faint)}
 
-/* extreme load */
-.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px}
-.mt{display:flex;flex-direction:column;gap:14px;min-width:0}
-.mt h4{margin:0;font-size:14px;font-weight:700}
-.mt h4 small{display:block;font-family:var(--f-mono);font-size:10.5px;font-weight:400;color:var(--mute);margin-top:2px}
-.lc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-mono);touch-action:pan-y}
-.lc .grid line{stroke:var(--line)}
-.lc .tk{font-size:10px;fill:var(--mute)}
-.lc .ser{transition:opacity .2s}
-.lc.hl .ser:not(.on){opacity:.14}
-.lc .ln{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
-.lc .ln.est{stroke-dasharray:4 3}
-.lc .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}
-.lc .pt{fill:var(--mute);stroke:var(--card);stroke-width:1.5}
-.lc .pt.est{fill:var(--card);stroke:var(--mute);stroke-width:1.3}
-.lc .me .ln{stroke:var(--ink);stroke-width:2.4}
-.lc .ref .ln{stroke:var(--faint);stroke-dasharray:1 3}
-.lc .ref .pt{fill:var(--faint)}
-.lc .ref .lab{fill:var(--faint)}
-.lc .me .pt{fill:var(--ink)}
-.lc .x{font-size:11px;fill:var(--mute)}
-.lc .pv{font-size:9.5px;fill:var(--ink);opacity:0;transition:opacity .2s}
-.lc .ser.on .pv{opacity:1}
-.lc .lab{font-size:10.5px;fill:var(--mute);cursor:default}
-.lc .me .lab{fill:var(--ink);font-weight:700}
-.lc .lab .nt{font-size:9.5px;font-weight:400;opacity:.8}
-.lc .lead{stroke:var(--line);stroke-dasharray:1 2;fill:none}
-.lc .plot{clip-path:inset(-24px 100% -24px -24px);transition:clip-path 1.5s var(--ease)}
-.lc .labs{opacity:0;transition:opacity .5s ease 1s}
-.lc.shown .plot{clip-path:inset(-24px -24px -24px -24px)}
-.lc.shown .labs{opacity:1}
-@media (max-width:900px){.duel{grid-template-columns:minmax(0,1fr);gap:0}.mt + .mt{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}}
+/* extreme load: placeholder until the new benchmark round */
+.pending{margin:0;min-height:220px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
 
 .chart-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .chap.wide .chap-g{grid-template-columns:minmax(0,1fr);gap:44px}

@@ -325,38 +325,8 @@ html.js .rise.in:has(.flat){transform:none}
 .axis div{border-top:1px solid var(--line);position:relative;height:18px}
 .axis div span{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--f-mono);font-size:10px;color:var(--faint)}
 
-/* extreme load */
-.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px}
-.mt{display:flex;flex-direction:column;gap:14px;min-width:0}
-.mt h4{margin:0;font-size:14px;font-weight:700}
-.mt h4 small{display:block;font-family:var(--f-mono);font-size:10.5px;font-weight:400;color:var(--mute);margin-top:2px}
-.lc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-mono);touch-action:pan-y}
-.lc .grid line{stroke:var(--line)}
-.lc .tk{font-size:10px;fill:var(--mute)}
-.lc .ser{transition:opacity .2s}
-.lc.hl .ser:not(.on){opacity:.14}
-.lc .ln{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
-.lc .ln.est{stroke-dasharray:4 3}
-.lc .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}
-.lc .pt{fill:var(--mute);stroke:var(--card);stroke-width:1.5}
-.lc .pt.est{fill:var(--card);stroke:var(--mute);stroke-width:1.3}
-.lc .me .ln{stroke:var(--ink);stroke-width:2.4}
-.lc .ref .ln{stroke:var(--faint);stroke-dasharray:1 3}
-.lc .ref .pt{fill:var(--faint)}
-.lc .ref .lab{fill:var(--faint)}
-.lc .me .pt{fill:var(--ink)}
-.lc .x{font-size:11px;fill:var(--mute)}
-.lc .pv{font-size:9.5px;fill:var(--ink);opacity:0;transition:opacity .2s}
-.lc .ser.on .pv{opacity:1}
-.lc .lab{font-size:10.5px;fill:var(--mute);cursor:default}
-.lc .me .lab{fill:var(--ink);font-weight:700}
-.lc .lab .nt{font-size:9.5px;font-weight:400;opacity:.8}
-.lc .lead{stroke:var(--line);stroke-dasharray:1 2;fill:none}
-.lc .plot{clip-path:inset(-24px 100% -24px -24px);transition:clip-path 1.5s var(--ease)}
-.lc .labs{opacity:0;transition:opacity .5s ease 1s}
-.lc.shown .plot{clip-path:inset(-24px -24px -24px -24px)}
-.lc.shown .labs{opacity:1}
-@media (max-width:900px){.duel{grid-template-columns:minmax(0,1fr);gap:0}.mt + .mt{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}}
+/* extreme load: placeholder until the new benchmark round */
+.pending{margin:0;min-height:220px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
 
 .chart-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .chap.wide .chap-g{grid-template-columns:minmax(0,1fr);gap:44px}
@@ -596,9 +566,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
     </div>
     <div class="chap-v rise">
       <div class="panel">
-        <div class="duel" id="duel"></div>
-        <span class="datenote"><span lang="zh">2026 年 11 月的测试数据，新一轮基准测试完成后更新</span><span lang="en">Measured November 2026; updates when the new benchmark round is done</span></span>
-        <details class="method"><summary><span lang="zh">测试方法</span><span lang="en">How it was measured</span></summary><p><span lang="zh">测试机是 8 核 16 线程、22G 内存的 Ryzen 7 8745HS。交互速度量了空载和三种压力：CPU 超订是 256 个线程烧 CPU，2000 线程是 2000 个线程每 1 毫秒醒一次，全叠加是整机压满：128 个线程烧 CPU，1000 个线程抢调度，32 个进程不停 fork，32 对线程来回切换，同时还有占内存和写盘的程序，平均负载约 830；cat 是同时开着的最简单的终端程序，当参照，空载为终端去掉按键等待后的复测值。吞吐是 50、200 个会话同时不停地跑；内存是 50、200 个会话各跑 5 轮、歇 10 秒后量的。pi 一个会话一个进程，200 个会话内存不够、开不起来，这两项是推算的：50 个会话时它已用满约 13 个 CPU 线程，10→50 个会话吞吐只从 81 涨到 117 轮/秒，200 个会话也就约 120 轮/秒；内存按 50 个会话的 3.6 GB 乘 4。万轮是一个会话连着跑 1 万轮，按当时上下文的大小分档，量每一步扣掉模型以后各家自己花的时间：跑工具、整理历史、拼请求；dsh 到不了 17 万 token 就压缩了。五家接同一个本地假模型、跑同一套工具调用，比的只是 harness 本身。</span><span lang="en">Test machine: Ryzen 7 8745HS, 8 cores / 16 threads, 22 GB RAM. Interaction speed is measured idle and under three loads: CPU ×16 is 256 threads burning CPU, 2k threads is 2,000 threads waking every millisecond, and all at once saturates the whole machine with 128 threads burning CPU, 1,000 threads fighting over the scheduler, 32 processes forking nonstop and 32 thread pairs ping-ponging, plus programs hogging memory and writing to disk, for a load average around 830; cat is the simplest terminal program, run alongside as a reference, and the idle figure is a retest after the TUI dropped its keypress wait. Throughput runs 50 and 200 sessions at once; memory is measured after 50 and 200 sessions each run 5 turns and sit idle for 10 seconds. pi runs one process per session and runs out of memory before 200, so both of its figures are estimates: at 50 sessions it already saturates about 13 CPU threads, and going from 10 to 50 sessions only lifted it from 81 to 117 turns/s, so 200 sessions lands around 120 turns/s; memory is 4× the 3.6 GB measured at 50. The 10,000-turn test runs one session nonstop and times each step by context size, minus the model: running tools, tidying history, building the request; dsh compacts before reaching 170k tokens. All five use the same local fake model and the same tool calls, so only the harness itself is measured.</span></p></details>
+        <p class="pending"><span lang="zh">新一轮基准测试完成后，在这里放上数据。</span><span lang="en">Figures from the new benchmark round will go here once it is done.</span></p>
       </div>
     </div>
   </div>
@@ -1195,103 +1163,6 @@ new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ o.d
 let chartW = 0;
 new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== chartW){ chartW = w; renderChart(); } }).observe(bars);
 
-/* ---------- 02 under load: five harnesses, same fake model and standard turn ----------
-   line charts over load level; null = no data, 'x' = never came up, { v, est } = estimate */
-const EST = { zh: '内存不足 · 推算', en: 'out of memory · est.' };
-const DOWN = { zh: '没起来', en: 'didn’t start' };
-const REF = { zh: '参照', en: 'ref' };
-const ms = v => (v < 10 ? +v.toFixed(1) : Math.round(v)) + '';
-const DUEL = [
-  { t: { zh: '交互速度', en: 'Interaction speed' }, s: { zh: '四种压力下按键到字上屏，毫秒 · 越低越好', en: 'keypress to screen under four loads, ms · lower is better' },
-    x: [{ zh: '空载', en: 'Idle' }, { zh: 'CPU 超订', en: 'CPU ×16' }, { zh: '2000 线程', en: '2k threads' }, { zh: '全叠加', en: 'All at once' }],
-    xs: [{ zh: '空载', en: 'Idle' }, { zh: 'CPU', en: 'CPU' }, { zh: '线程', en: 'Thr' }, { zh: '叠加', en: 'All' }],
-    y: { log: 1, min: .05, max: 2500, ticks: [.1, 1, 10, 100, 1000] }, f: ms, ref: 'cat',
-    ser: { cat: [.1, 1.6, 72, .7], codex: [28, 503, 169, 203], opencode: [15, 90, 'x', 1314], dsh: [14, 39, 'x', 'x'], pi: [.8, 13, 93, 15], Miyu: [.7, 13, 77, 10] } },
-  { t: { zh: '多会话吞吐量', en: 'Multi-session throughput' }, s: { zh: '每秒完成几轮 · 越高越好', en: 'turns per second · higher is better' },
-    x: [{ zh: '50 个会话', en: '50 sessions' }, { zh: '200 个会话', en: '200 sessions' }],
-    xs: [{ zh: '50 个', en: '50' }, { zh: '200 个', en: '200' }],
-    y: { log: 1, min: 1, max: 400, ticks: [1, 10, 100] }, f: ms,
-    ser: { opencode: [2.6, 2.7], dsh: [16.7, 14.6], codex: [18.2, 16.7], pi: [117, { v: 120, est: 1 }], Miyu: [112, 165] } },
-  { t: { zh: '并行会话的内存占用', en: 'Memory with parallel sessions' }, s: { zh: '跑完歇着时 · 越少越好', en: 'idle after the run · lower is better' },
-    x: [{ zh: '50 个会话', en: '50 sessions' }, { zh: '200 个会话', en: '200 sessions' }],
-    xs: [{ zh: '50 个', en: '50' }, { zh: '200 个', en: '200' }],
-    y: { log: 1, min: 50, max: 25000, ticks: [100, 1000, 10000] }, f: v => v >= 1000 ? +(v / 1000).toFixed(1) + ' GB' : Math.round(v) + ' MB',
-    ser: { opencode: [692, 894], codex: [668, 965], dsh: [532, 762], pi: [3647, { v: 14588, est: 1 }], Miyu: [77, 219] } },
-  { t: { zh: '万轮会话处理速度', en: '10,000-turn session' }, s: { zh: '一个会话连跑 1 万轮，每步耗时，毫秒 · 越短越好', en: 'time per step, ms · lower is better' },
-    x: [{ zh: '开始', en: 'Start' }, { zh: '10 万', en: '100k' }, { zh: '17 万 token', en: '170k tokens' }],
-    xs: [{ zh: '开始', en: 'Start' }, { zh: '10 万', en: '100k' }, { zh: '17 万', en: '170k' }],
-    y: { min: 0, max: 100, ticks: [0, 25, 50, 75, 100] }, f: ms,
-    ser: { codex: [86, 83, 92], dsh: [27, 52, null], opencode: [26, 44, 64], pi: [5.6, 24, 30], Miyu: [3.3, 6.4, 12] } },
-];
-let duelShown = reduce;
-const mctx = document.createElement('canvas').getContext('2d');
-function textW(t, bold){ mctx.font = `${bold ? 700 : 500} 10.5px "Martian Mono", ui-monospace, monospace`; return mctx.measureText(t).width; }
-function lineChart(m, W){
-  const H = W < 440 ? 220 : 236, n = m.x.length;
-  const endTxt = (name, vals) => { const k = vals.findLastIndex(v => v != null); const v = vals[k];
-    return `${name === m.ref ? `${name} ${tx(REF)}` : name} ${v === 'x' ? tx(DOWN) : m.f(v.v ?? v)}`; };
-  const need = Math.max(...Object.entries(m.ser).map(([k, v]) => textW(endTxt(k, v), k === 'Miyu')), textW(tx(EST)));
-  const L = 34, Rg = Math.min(Math.ceil(need * 1.05) + 18, W * .5), T = 16, B = 30, pw = W - L - Rg, ph = H - T - B;
-  const inset = n > 2 ? 12 : 0;
-  const xl = m.xs && m.x.reduce((w, x) => w + textW(x[lang()]) * 1.1 + 16, 0) > pw - 2 * inset ? m.xs : m.x;
-  const X = i => L + (n === 1 ? pw / 2 : inset + i * (pw - 2 * inset) / (n - 1));
-  const lg = Math.log10, Y = v => T + ph * (1 - (m.y.log ? (lg(v) - lg(m.y.min)) / (lg(m.y.max) - lg(m.y.min)) : (v - m.y.min) / (m.y.max - m.y.min)));
-  const tick = v => m.y.log && v >= 1000 ? v / 1000 + 'k' : v;
-  let g = `<g class="grid">${m.y.ticks.map(v => `<line x1="${L}" x2="${L + pw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tk" x="${L - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${tick(v)}</text>`).join('')}`;
-  g += xl.map((x, i) => `<text class="tk" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${inset || n === 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${esc(x[lang()])}</text>`).join('') + '</g>';
-  const labs = [];
-  const sers = Object.entries(m.ser).map(([name, vals]) => {
-    const pts = vals.map((v, i) => v == null || v === 'x' ? null : { i, x: X(i), y: Y(v.v ?? v), v: v.v ?? v, est: !!v.est });
-    let path = '', est = '', prev = null;
-    pts.forEach(p => {
-      if (!p){ prev = null; return; }
-      if (prev){ const seg = `M${prev.x.toFixed(1)},${prev.y.toFixed(1)}L${p.x.toFixed(1)},${p.y.toFixed(1)}`; if (p.est) est += seg; else path += seg; }
-      prev = p;
-    });
-    const real = pts.filter(Boolean), last = real[real.length - 1];
-    const downs = vals.map((v, i) => v === 'x' ? i : -1).filter(i => i >= 0);
-    let body = `<path class="hit" d="${path}${est}"/><path class="ln" d="${path}"/>${est ? `<path class="ln est" d="${est}"/>` : ''}`;
-    body += real.map(p => `<circle class="pt${p.est ? ' est' : ''}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${name === 'Miyu' ? 3.4 : 2.6}"/><text class="pv" x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="${n > 1 && p.i === n - 1 ? 'end' : n > 1 && p.i === 0 ? 'start' : 'middle'}">${esc(m.f(p.v))}</text>`).join('');
-    body += downs.map(i => `<text class="x" x="${X(i).toFixed(1)}" y="${T + 2}" text-anchor="middle">×</text>`).join('');
-    const endDown = downs.length && downs[downs.length - 1] > (last ? last.i : -1);
-    labs.push({ name, y: endDown ? T : last.y, from: endDown ? { x: X(downs[downs.length - 1]), y: T } : last, txt: endDown ? tx(DOWN) : m.f(last.v), note: last && last.est && !endDown });
-    return { name, body };
-  });
-  // end labels in the right gutter, nudged apart
-  const sorted = [...labs].sort((a, b) => a.y - b.y), gap = 13;
-  sorted.forEach((l, k) => { l.h = l.note ? gap * 2 - 2 : gap; if (k) l.y = Math.max(l.y, sorted[k - 1].y + sorted[k - 1].h); });
-  const over = sorted.length ? sorted[sorted.length - 1].y + sorted[sorted.length - 1].h - gap - (H - B) : 0;
-  if (over > 0) for (let k = sorted.length - 1; k >= 0; k--){ const lim = k === sorted.length - 1 ? H - B : sorted[k + 1].y - sorted[k].h; sorted[k].y = Math.min(sorted[k].y, lim); }
-  const lx = L + pw + 10;
-  const out = sers.map(sr => {
-    const l = labs.find(x => x.name === sr.name);
-    const lead = l.from && (Math.abs(l.from.y - l.y) > 1 || l.from.x < L + pw - 1) ? `<path class="lead" d="M${(l.from.x + 4).toFixed(1)},${l.from.y.toFixed(1)}L${(lx - 3).toFixed(1)},${l.y.toFixed(1)}"/>` : '';
-    const lab = `<text class="lab" x="${lx}" y="${(l.y + 3.5).toFixed(1)}">${esc(sr.name === m.ref ? `${sr.name} ${tx(REF)}` : sr.name)} ${esc(l.txt)}${l.note ? `<tspan class="nt" x="${lx}" dy="12">${esc(tx(EST))}</tspan>` : ''}</text>`;
-    return `<g class="ser${sr.name === 'Miyu' ? ' me' : sr.name === m.ref ? ' ref' : ''}" data-s="${esc(sr.name)}"><g class="plot">${sr.body}</g><g class="labs">${lead}${lab}</g></g>`;
-  }).join('');
-  return `<svg class="lc${duelShown ? ' shown' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.t[lang()])}">${g}${out}</svg>`;
-}
-function renderDuel(){
-  const box = $('#duel');
-  if (!box.children.length || box.dataset.lang !== lang()){
-    box.dataset.lang = lang();
-    box.innerHTML = DUEL.map((m, i) => `<div class="mt"><h4>${esc(m.t[lang()])}<small>${esc(m.s[lang()])}</small></h4><div class="lcw" data-i="${i}"></div></div>`).join('');
-  }
-  $$('#duel .lcw').forEach(w => { const W = Math.round(w.clientWidth); if (W && +w.dataset.w !== W){ w.dataset.w = W; w.innerHTML = lineChart(DUEL[+w.dataset.i], W); } });
-}
-function growDuel(){ if (duelShown) requestAnimationFrame(() => requestAnimationFrame(() => $$('#duel .lc').forEach(c => c.classList.add('shown')))); }
-// point at a line or its label to pick it out; tap on touch
-$('#duel').addEventListener('pointerover', e => {
-  const sv = e.target.closest('.lc'); if (!sv) return;
-  const sr = e.target.closest('.ser');
-  sv.classList.toggle('hl', !!sr); sv.querySelectorAll('.ser').forEach(x => x.classList.toggle('on', x === sr));
-});
-$('#duel').addEventListener('pointerleave', () => $$('#duel .lc').forEach(sv => { sv.classList.remove('hl'); sv.querySelectorAll('.ser.on').forEach(x => x.classList.remove('on')); }), true);
-onLang.push(renderDuel);
-new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ o.disconnect(); duelShown = true; growDuel(); } }), { threshold: .2 }).observe($('#duel'));
-new ResizeObserver(renderDuel).observe($('#duel'));
-// label widths are measured in the web font, so redraw once it has loaded
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { $$('#duel .lcw').forEach(w => delete w.dataset.w); renderDuel(); growDuel(); }).catch(() => {});
 
 
 /* ---------- presets: the real four, grouped the way the settings tree groups them ---------- */
