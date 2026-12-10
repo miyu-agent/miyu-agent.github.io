@@ -53,13 +53,16 @@ $$('.cli').forEach(b => b.addEventListener('click', async () => {
   setTimeout(() => { cp.textContent = 'copy'; }, 1600);
 }));
 
-/* ---------- LiteMiyu install tabs ---------- */
+/* ---------- install boxes: the LiteMiyu tabs, and the one-line boxes in the download section ---------- */
 const LITE = { script: 'curl -fsSL https://shorin.xyz/litemiyusetup | sh', aur: 'paru -S litemiyu-bin', brew: 'brew install miyu-agent/tap/litemiyu' };
 $$('.tabs[data-cmds="lite"]').forEach(tabs => {
-  const box = tabs.closest('.install'), code = box.querySelector('code'), btns = [...tabs.querySelectorAll('button')];
+  const code = tabs.closest('.install').querySelector('code'), btns = [...tabs.querySelectorAll('button')];
   const pick = k => { btns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); code.textContent = LITE[k]; code.scrollLeft = 0; };
   btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
   pick('script');
+});
+$$('#next .install').forEach(box => {
+  const code = box.querySelector('code');
   box.querySelector('.copybtn').addEventListener('click', async e => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'copied'; }
@@ -68,25 +71,27 @@ $$('.tabs[data-cmds="lite"]').forEach(tabs => {
   });
 });
 
-/* ---------- 01 lightweight: resources while working (benchmark "light use": the same 30-minute real session replayed, fake model, mean of 2 runs) ---------- */
+/* ---------- 01 lightweight: resources while working (benchmark "light use": the same 30-minute real session replayed, fake model;
+   LiteMiyu's docs/zh/guide/benchmark.md — LiteMiyu, Miyu and NullClaw measured 12-10, the rest 12-02) ---------- */
 const RUNS = [
-  { n: 'LiteMiyu', cpu: 15.0, mem: 4.7, me: 1 },
-  { n: 'Miyu', cpu: 24.6, mem: 24.2, me: 1 },
-  { n: 'pi', cpu: 41.3, mem: 140.1 },
-  { n: 'jcode', cpu: 42.7, mem: 97.0 },
-  { n: 'Claude Code', cpu: 40.3, mem: 294.9 },
-  { n: 'Kimi Code', cpu: 52.6, mem: 372.4 },
-  { n: 'opencode', cpu: 70.3, mem: 461.4 },
-  { n: 'codex', cpu: 118.4, mem: 487.3 },
-  { n: 'hermes agent', cpu: 102.2, mem: 488.8 },
-  { n: 'qwen-code', cpu: 129.2, mem: 643.4 },
-  { n: 'dsh', cpu: 172.1, mem: 966.0 },
-  { n: 'cline', cpu: 197.5, mem: 611.3 },
-  { n: 'ZCode', cpu: 277.8, mem: 2314.5 },
+  { n: 'LiteMiyu', cpu: 0.052, mem: 2.2, me: 1 },
+  { n: 'NullClaw', cpu: 0.019, mem: 12.1 },
+  { n: 'Miyu', cpu: 0.086, mem: 20.1, me: 1 },
+  { n: 'jcode', cpu: 0.148, mem: 97.0 },
+  { n: 'pi', cpu: 0.144, mem: 140.1 },
+  { n: 'Claude Code', cpu: 0.140, mem: 294.9 },
+  { n: 'Kimi Code', cpu: 0.183, mem: 372.4 },
+  { n: 'opencode', cpu: 0.244, mem: 461.4 },
+  { n: 'codex', cpu: 0.411, mem: 487.3 },
+  { n: 'hermes agent', cpu: 0.355, mem: 488.8 },
+  { n: 'cline', cpu: 0.686, mem: 611.3 },
+  { n: 'qwen-code', cpu: 0.449, mem: 643.4 },
+  { n: 'dsh', cpu: 0.598, mem: 966.0 },
+  { n: 'ZCode', cpu: 0.965, mem: 2314.5 },
 ];
 const METRICS = {
-  mem: { max: 2400, ticks: [0, 500, 1000, 1500, 2000], unit: ' MiB', note: { zh: 'MiB · 干活半小时里内存（PSS）的中位数', en: 'MiB · median memory (PSS) over 30 minutes of work' } },
-  cpu: { max: 290, ticks: [0, 50, 100, 150, 200, 250], unit: ' s', note: { zh: '秒 · 干活半小时用掉的 CPU 时间', en: 'seconds · CPU time used over 30 minutes of work' } },
+  mem: { max: 2400, ticks: [0, 500, 1000, 1500, 2000], dp: 1, unit: ' MiB', note: { zh: 'MiB · 干活半小时里内存（PSS）的中位数', en: 'MiB · median memory (PSS) over 30 minutes of work' } },
+  cpu: { max: 1, ticks: [0, .2, .4, .6, .8], dp: 3, unit: '%', note: { zh: '% · 干活半小时里 CPU 占整机的比例', en: '% · CPU as a share of the whole machine over 30 minutes of work' } },
 };
 let metric = 'mem', chartShown = reduce;
 const bars = $('#bars');
@@ -95,7 +100,7 @@ const barSpan = () => { const t = bars.querySelector('.track'); return Math.max(
 function renderChart(){
   const m = METRICS[metric];
   $('#unit').textContent = L(m.note);
-  bars.innerHTML = [...RUNS].sort((a, b) => a[metric] - b[metric]).map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric].toFixed(1)}${m.unit}</span></span></div>`).join('');
+  bars.innerHTML = [...RUNS].sort((a, b) => a[metric] - b[metric]).map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric].toFixed(m.dp)}${m.unit}</span></span></div>`).join('');
   const s = barSpan();
   // thin the ticks out on narrow screens so the labels never touch
   const step = m.ticks[1] / m.max * s < 36 ? 2 : 1;

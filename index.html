@@ -241,7 +241,8 @@ html.instant *,html.instant *::before{transition:none!important}
 @media (prefers-reduced-motion:reduce){.cur,.cue b{animation:none}}
 
 /* 首屏以下：一屏讲一件事。每块左右两栏（文字 / 画面），隔一块左右对调；画面用真实截图和录屏，
-   预设、通讯平台两块保留可以动手玩的部分。最后是 Miyu 家族的两块：LiteMiyu、LiteMiyu Android。 */
+   预设、通讯平台两块保留可以动手玩的部分。然后是 Miyu 家族的两块：LiteMiyu、LiteMiyu Android，
+   最后一块是三个产品的下载卡片。 */
 
 .chap{border-top:1px solid var(--line);padding-block:clamp(88px,12vh,140px)}
 .chap-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(36px,6vw,96px);align-items:center}
@@ -293,24 +294,7 @@ html.js .rise.in:has(.flat){transform:none}
 .bigname .sub{font-weight:900;font-size:clamp(20px,2.2vw,28px);line-height:1.35;letter-spacing:.03em}
 .bigname .sub [lang="en"]{letter-spacing:-.01em}
 .frame figcaption{position:absolute;left:-1px;bottom:100%;font-family:var(--f-mono);font-size:10.5px;padding:3px 9px;background:var(--ink);color:var(--paper)}
-.pending{aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:13px;
-  background:repeating-linear-gradient(45deg,transparent 0 10px,var(--halo) 10px 11px)}
-.pending b{font-size:12px;color:var(--ink);font-weight:600}
-
-/* data that isn't in yet: a ghost of the chart, and a plain note */
-.await{border:1px dashed var(--faint);background:var(--card);padding:28px 28px 22px;display:flex;flex-direction:column;gap:20px}
-.await p{display:flex;flex-direction:column;gap:4px;margin:0;font-size:13px;color:var(--mute)}
-.await p b{font-size:12px;color:var(--ink);font-weight:600}
-.await p b::before{content:"$ ";color:var(--faint)}
-.await-chart{height:200px;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line)}
-.await-chart i{flex:1;height:var(--h);background:repeating-linear-gradient(135deg,var(--faint) 0 1px,transparent 1px 6px);opacity:.7;animation:breathe 2.4s ease-in-out infinite}
-.await-chart i:nth-child(2){animation-delay:.2s}.await-chart i:nth-child(3){animation-delay:.4s}.await-chart i:nth-child(4){animation-delay:.6s}.await-chart i:nth-child(5){animation-delay:.8s}
-@keyframes breathe{50%{opacity:.3}}
-.await-lines{width:100%;height:200px;border-bottom:1px solid var(--line)}
-.await-lines path{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:4 5;animation:breathe 2.4s ease-in-out infinite}
-.await-lines path+path{animation-delay:.6s}
-
-/* 01, 02: the charts (ported from the previous page) */
+/* 01 and the LiteMiyu comparison: the bar charts (ported from the previous page) */
 .chart{display:flex;flex-direction:column;gap:18px}
 .bars{display:flex;flex-direction:column;gap:6px}
 .bar-row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:14px;padding:4px 0}
@@ -325,20 +309,9 @@ html.js .rise.in:has(.flat){transform:none}
 .axis div{border-top:1px solid var(--line);position:relative;height:18px}
 .axis div span{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--f-mono);font-size:10px;color:var(--faint)}
 
-/* extreme load: placeholder until the new benchmark round */
-.pending{margin:0;min-height:220px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
-
 .chart-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.chap.wide .chap-g{grid-template-columns:minmax(0,1fr);gap:44px}
-.chap.wide .chap-t{max-width:760px}
-.chap.wide .panel{padding:28px 28px 22px}
 .datenote{font-family:var(--f-mono);font-size:10.5px;color:var(--faint)}
 .datenote [lang="zh"]{font-family:var(--f-sans)}
-details.method{border-top:1px solid var(--line);padding-top:12px}
-details.method summary{cursor:pointer;font-size:12.5px;color:var(--mute);list-style:none}
-details.method summary::before{content:"+ ";font-family:var(--f-mono)}
-details.method[open] summary::before{content:"− "}
-details.method p{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--mute);max-width:62em}
 
 /* panels for the playable parts */
 .panel{border:1px solid var(--line);background:var(--card);padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 -1px var(--panel)}
@@ -403,7 +376,30 @@ details.method p{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--m
 .devices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-left:4%}
 .devices > span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;border:1px solid var(--line);background:var(--card);padding:5px 11px}
 .devices > span::before{content:"";width:6px;height:6px;background:var(--ink)}
-.soon{font-family:var(--f-sans);font-size:10.5px;letter-spacing:.04em;text-transform:none;font-weight:500;border:1px solid var(--ink);padding:1px 7px;color:var(--ink)}
+/* LiteMiyu against Miyu: static bars, each pair drawn against Miyu's value; they grow when the column rises into view */
+.vs{margin-top:10px;gap:16px}
+.vs .tiny [lang="zh"],.vs-h [lang="zh"]{font-family:var(--f-sans)}
+.vs-g{display:flex;flex-direction:column;gap:2px}
+.vs-h{margin:0;font-size:12.5px;font-weight:600;color:var(--ink)}
+.vs .bar-row{grid-template-columns:80px minmax(0,1fr);padding:2px 0}
+.vs .bar{width:max(2px,calc(var(--f) * (100% - 84px)))}
+html.js .rise:not(.in) .vs .bar{width:0}
+.bar-row.miyu .nm,.bar-row.miyu .val{color:var(--ink)}
+.bar-row.miyu .bar{background:repeating-linear-gradient(135deg,var(--ink) 0 1.6px,transparent 1.6px 5px);box-shadow:inset 0 0 0 1px var(--ink)}
+/* a download button and the repository, under a family chapter and in each product card */
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:6px}
+
+/* download: one card per product */
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.pcard{border:1px solid var(--line);background:var(--card);padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:8px 8px 0 -1px var(--panel);min-width:0}
+.pname{margin:0;font-family:var(--f-mono);font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.04em}
+.pcard p{margin:0;color:var(--mute);line-height:1.75}
+.pcard .pnote{font-size:13px}
+.pcard .install{max-width:none}
+/* a card is narrower than the command: let it break at its spaces instead of hiding the end */
+.pcard .cmd code{white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+.pcard .cmd code span{white-space:nowrap}
+.pcard .get{margin-top:auto;padding-top:4px}
 
 
 /* footer */
@@ -437,14 +433,16 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   .chap-g{grid-template-columns:1fr;gap:40px}
   .chap.flip .chap-t{order:0}
   .im{grid-template-columns:1fr}
+  .prods{grid-template-columns:minmax(0,1fr);max-width:620px}
 }
 @media (max-width:640px){
   .ptree{columns:1}
   .feed{height:340px}
   .snip{margin-left:0}
   .family-h{padding-top:56px}
+  .pcard{padding:18px}
+  .pcard .cmd code{font-size:11.5px}
 }
-@media (prefers-reduced-motion:reduce){.await-chart i,.await-lines path{animation:none}}
 .frame figcaption [lang="zh"]{font-family:var(--f-sans)}
 
 </style>
@@ -534,7 +532,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
 
 <main id="next">
 
-<!-- 01 lightweight: data from the 12-01 benchmark round, "light use" item -->
+<!-- 01 lightweight: the "light use" table in LiteMiyu's docs/zh/guide/benchmark.md (LiteMiyu, Miyu, NullClaw 12-10; the rest 12-02) -->
 <section class="chap" id="c-light">
   <div class="wrap chap-g">
     <div class="chap-t">
@@ -550,33 +548,17 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
         </div>
         <div class="bars" id="bars"></div>
         <div class="axis" id="axis"><span></span><div></div></div>
-        <span class="datenote"><span lang="zh">2026 年 12 月测试，假模型、不连外网，两遍取平均；Miyu 为 2026.11.0-rc.8</span><span lang="en">Measured December 2026 with a fake model and no network, mean of two runs; Miyu 2026.11.0-rc.8</span></span>
+        <span class="datenote"><span lang="zh">2026 年 12 月测试，假模型、不连外网；LiteMiyu、Miyu、NullClaw 为 12 月 10 日测试，其余为 12 月 2 日测试；Miyu 为开发版（main 61dafba08）</span><span lang="en">Measured December 2026 with a fake model and no network; LiteMiyu, Miyu and NullClaw on December 10, the rest on December 2; Miyu is a development build (main 61dafba08)</span></span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 02 under load -->
-<section class="chap wide" id="c-stress">
-  <div class="wrap chap-g">
-    <div class="chap-t">
-      <p class="kicker"><b>02</b><span lang="zh">极端负载</span><span lang="en">Under load</span></p>
-      <h2><span lang="zh">极端负载下也能快速运行。</span><span lang="en">Still fast under extreme load.</span></h2>
-      <p><span lang="zh">电脑卡住的时候，正是需要 Agent 来修的时候。CPU、内存、硬盘一起被压满时，Miyu 照样能启动、能打字、能执行命令。</span><span lang="en">When your computer is stuck is exactly when you need an agent to fix it. With CPU, memory and disk all saturated, Miyu still starts, still takes your typing, still runs commands.</span></p>
-    </div>
-    <div class="chap-v rise">
-      <div class="panel">
-        <p class="pending"><span lang="zh">等待测试</span><span lang="en">Awaiting tests</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 03 personas + memory: real screenshot -->
+<!-- 02 personas + memory: real screenshot -->
 <section class="chap" id="c-persona">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>03</b><span lang="zh">人格与记忆</span><span lang="en">Personas &amp; memory</span></p>
+      <p class="kicker"><b>02</b><span lang="zh">人格与记忆</span><span lang="en">Personas &amp; memory</span></p>
       <h2><span lang="zh">创建独属于你的人格。</span><span lang="en">Create a persona that's yours alone.</span></h2>
       <p><span lang="zh">开箱即用的记忆功能让 Agent 随你一起成长，真正认识你。</span><span lang="en">Memory works out of the box, so the agent grows with you and really gets to know you.</span></p>
       <button class="cli"><span class="dim">$ </span><code>miyu persona</code><span class="cp">copy</span></button>
@@ -590,11 +572,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 04 presets: interactive, the real four presets and groups -->
+<!-- 03 presets: interactive, the real four presets and groups -->
 <section class="chap flip" id="c-preset">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>04</b><span lang="zh">预设</span><span lang="en">Presets</span></p>
+      <p class="kicker"><b>03</b><span lang="zh">预设</span><span lang="en">Presets</span></p>
       <h2><span lang="zh">自定义预设，选择你想要的功能，关闭你不需要的一切。</span><span lang="en">Pick the features you want with presets. Switch off everything you don't.</span></h2>
       <p><span lang="zh">关掉的功能不会写进提示词，模型看不到，也不占上下文。</span><span lang="en">Whatever is switched off never reaches the prompt, so the model never sees it and it costs no context.</span></p>
       <button class="cli"><span class="dim">$ </span><code>miyu preset</code><span class="cp">copy</span></button>
@@ -609,11 +591,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 05 rendering: real recording -->
+<!-- 04 rendering: real recording -->
 <section class="chap" id="c-render">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>05</b><span lang="zh">渲染</span><span lang="en">Rendering</span></p>
+      <p class="kicker"><b>04</b><span lang="zh">渲染</span><span lang="en">Rendering</span></p>
       <h2><span lang="zh">丰富的渲染效果。</span><span lang="en">Rich rendering.</span></h2>
       <p><span lang="zh">公式、Markdown、Mermaid、图片，边输出边渲染。</span><span lang="en">Math, Markdown, Mermaid and images, rendered as the answer streams in.</span></p>
     </div>
@@ -623,11 +605,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 06 shell: real recording (existing) -->
+<!-- 05 shell: real recording (existing) -->
 <section class="chap flip" id="c-shell">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>06</b><span lang="zh">终端集成</span><span lang="en">Shell</span></p>
+      <p class="kicker"><b>05</b><span lang="zh">终端集成</span><span lang="en">Shell</span></p>
       <h2><span lang="zh">终端无缝集成，彻底改变终端工作流。</span><span lang="en">Lives in your shell. A new way to work in the terminal.</span></h2>
       <p><span lang="zh">在 shell 里直接提问，Agent 执行命令、回答问题，答完把提示符还给你。</span><span lang="en">Ask right in your shell. The agent runs commands, answers, and hands the prompt back when it's done.</span></p>
       <button class="cli"><span class="dim">$ </span><code>miyu shellhook</code><span class="cp">copy</span></button>
@@ -638,11 +620,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 07 colours: real screenshots, one per colour source -->
+<!-- 06 colours: real screenshots, one per colour source -->
 <section class="chap" id="c-color">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>07</b><span lang="zh">配色</span><span lang="en">Colors</span></p>
+      <p class="kicker"><b>06</b><span lang="zh">配色</span><span lang="en">Colors</span></p>
       <h2><span lang="zh">配色自动切换，无缝融入桌面主题。</span><span lang="en">Colors switch on their own to match your desktop theme.</span></h2>
       <p><span lang="zh">跟随人格的头像或桌面壁纸取色，深浅色跟着系统走。</span><span lang="en">Colors follow your persona's avatar or your wallpaper. Light and dark follow the system.</span></p>
     </div>
@@ -657,11 +639,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 08 messaging: interactive phone (real QQ / Telegram screenshots need a real phone) -->
+<!-- 07 messaging: interactive phone (real QQ / Telegram screenshots need a real phone) -->
 <section class="chap flip" id="c-im">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>08</b><span lang="zh">通讯平台</span><span lang="en">Messaging</span></p>
+      <p class="kicker"><b>07</b><span lang="zh">通讯平台</span><span lang="en">Messaging</span></p>
       <h2><span lang="zh">接入通讯平台，用手机也能远程对话 Agent 执行任务。</span><span lang="en">Connect your chat apps and hand the agent tasks from your phone.</span></h2>
       <p><span lang="zh">支持 QQ 和 Telegram，私聊、群聊都能用。</span><span lang="en">Works with QQ and Telegram, in direct chats and groups.</span></p>
       <button class="cli"><span class="dim">$ </span><code>miyu im</code><span class="cp">copy</span></button>
@@ -683,11 +665,11 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </section>
 
-<!-- 09 packages: real market screenshot + the SDK -->
+<!-- 08 packages: real market screenshot + the SDK -->
 <section class="chap" id="c-market">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker"><b>09</b><span lang="zh">软件市场</span><span lang="en">Packages</span></p>
+      <p class="kicker"><b>08</b><span lang="zh">软件市场</span><span lang="en">Packages</span></p>
       <h2><span lang="zh">高度可自定义，从软件市场发现更多扩展软件，或者开发你自己的。</span><span lang="en">Make it yours. Find more extensions in the market, or build your own.</span></h2>
       <p><span lang="zh">Python、Rust 开发包，几行代码就是一件新工具。</span><span lang="en">Python and Rust SDKs: a few lines make a new tool.</span></p>
       <button class="cli"><span class="dim">$ </span><code>miyu pkg</code><span class="cp">copy</span></button>
@@ -709,7 +691,7 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
   </div>
 </div>
 
-<!-- 10 LiteMiyu -->
+<!-- 09 LiteMiyu -->
 <section class="chap fam" id="c-lite">
   <div class="wrap chap-g">
     <div class="chap-t">
@@ -738,21 +720,93 @@ html.js .chap-t.in > *:nth-child(n+4){transition-delay:.22s}
         <span>Termux</span>
         <span><span lang="zh">开发板</span><span lang="en">Dev boards</span></span>
       </div>
+      <!-- LiteMiyu against Miyu: the same 12-10 "light use" table as 01; each pair is drawn against Miyu's value -->
+      <div class="panel chart vs" role="group" aria-label="LiteMiyu 和 Miyu 的占用对比 / LiteMiyu vs Miyu">
+        <span class="tiny"><span lang="zh">LiteMiyu 对比 Miyu · 数值越小越轻量</span><span lang="en">LiteMiyu vs Miyu · lower is lighter</span></span>
+        <div class="vs-g">
+          <p class="vs-h"><span lang="zh">内存（干活时的中位数）</span><span lang="en">Memory (median while working)</span></p>
+          <div class="bars">
+            <div class="bar-row me"><span class="nm">LiteMiyu</span><span class="track"><span class="bar" style="--f:.1095"></span><span class="val">2.2 MiB</span></span></div>
+            <div class="bar-row miyu"><span class="nm">Miyu</span><span class="track"><span class="bar" style="--f:1;--d:.08s"></span><span class="val">20.1 MiB</span></span></div>
+          </div>
+        </div>
+        <div class="vs-g">
+          <p class="vs-h"><span lang="zh">安装占用</span><span lang="en">Install size</span></p>
+          <div class="bars">
+            <div class="bar-row me"><span class="nm">LiteMiyu</span><span class="track"><span class="bar" style="--f:.0745;--d:.16s"></span><span class="val">4.9 MiB</span></span></div>
+            <div class="bar-row miyu"><span class="nm">Miyu</span><span class="track"><span class="bar" style="--f:1;--d:.24s"></span><span class="val">65.8 MiB</span></span></div>
+          </div>
+        </div>
+        <div class="vs-g">
+          <p class="vs-h"><span lang="zh">CPU 占整机</span><span lang="en">CPU (share of the machine)</span></p>
+          <div class="bars">
+            <div class="bar-row me"><span class="nm">LiteMiyu</span><span class="track"><span class="bar" style="--f:.6047;--d:.32s"></span><span class="val">0.052%</span></span></div>
+            <div class="bar-row miyu"><span class="nm">Miyu</span><span class="track"><span class="bar" style="--f:1;--d:.4s"></span><span class="val">0.086%</span></span></div>
+          </div>
+        </div>
+        <span class="datenote"><span lang="zh">和 01 轻量是同一轮测试</span><span lang="en">Same benchmark round as 01 Lightweight</span></span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 11 LiteMiyu Android (in development: a real screen recording from the phone, the status bar cropped off) -->
+<!-- 10 LiteMiyu Android (released 2026.12.1: a real screen recording from the phone, the status bar cropped off) -->
 <section class="chap fam flip" id="c-phone">
   <div class="wrap chap-g">
     <div class="chap-t">
-      <p class="kicker big">Manage Your Phone <span class="soon"><span lang="zh">开发中</span><span lang="en">In development</span></span></p>
+      <p class="kicker big">Manage Your Phone</p>
       <h2><span lang="zh">在手机上运行，Agent 帮你管理手机。</span><span lang="en">Run it on your phone, and let the agent manage your phone.</span></h2>
       <p><span lang="zh">在手机上安装 LiteMiyu 的核心，通过美观的图形界面使用。利用手机系统自带的 Shell 执行，或者安装可选的 Linux 环境。</span><span lang="en">Install the LiteMiyu core on your phone and use it through a polished graphical interface. Commands run in the shell that comes with the phone, or in an optional Linux environment you can install.</span></p>
       <p><span lang="zh">在手机上整理文件一直是件令人头疼的事情，没关系，现在我们有 Agent 了！</span><span lang="en">Sorting files on a phone has always been a headache. No worries: now we have an agent!</span></p>
+      <div class="get">
+        <a class="btn solid" href="https://github.com/miyu-agent/litemiyu-android/releases/latest"><span lang="zh">下载</span><span lang="en">Download</span> ↓</a>
+        <a class="more" href="https://github.com/miyu-agent/litemiyu-android"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>miyu-agent/litemiyu-android ↗</a>
+      </div>
     </div>
     <div class="chap-v rise">
       <figure class="frame dark flat phone-clip"><video class="autoplay" src="assets/media/litemiyu-android.mp4" poster="assets/media/litemiyu-android-poster.jpg" width="580" height="1208" muted loop playsinline preload="none" aria-label="LiteMiyu 安卓端录屏：问它在什么环境、它是谁，它查过机器以后列出环境并做自我介绍 / LiteMiyu on Android: asked where it runs and who it is, it checks the device and answers"></video></figure>
+    </div>
+  </div>
+</section>
+
+<!-- get them: the three products, each with its repository, install script and releases -->
+<section class="chap" id="c-get">
+  <div class="wrap">
+    <p class="kicker"><b>↓</b><span lang="zh">下载</span><span lang="en">Download</span></p>
+    <div class="prods rise">
+      <article class="pcard">
+        <h3 class="pname">Miyu</h3>
+        <p><span lang="zh">一个简单易上手、界面干净、占用极低的 Agent Harness。</span><span lang="en">An agent harness that is easy to pick up, clean and extremely light.</span></p>
+        <div class="install">
+          <div class="install-h"><div class="install-t"><b>&gt;_</b><span lang="zh">安装脚本</span><span lang="en">Script</span></div></div>
+          <div class="cmd"><code><span>curl -fsSL</span> <span>https://shorin.xyz/miyusetup</span> <span>| sh</span></code><button class="copybtn">copy</button></div>
+        </div>
+        <div class="get">
+          <a class="btn solid" href="https://github.com/miyu-agent/miyu/releases"><span lang="zh">下载</span><span lang="en">Download</span> ↓</a>
+          <a class="more" href="https://github.com/miyu-agent/miyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub ↗</a>
+        </div>
+      </article>
+      <article class="pcard">
+        <h3 class="pname">LiteMiyu</h3>
+        <p><span lang="zh">从 Miyu 中提炼出来的 LiteMiyu 用低于 5 MB 的占用实现了功能完备且用户友好的 TUI Agent Harness。</span><span lang="en">Distilled from Miyu, LiteMiyu is a full-featured, user-friendly TUI agent harness that runs in under 5 MB.</span></p>
+        <div class="install">
+          <div class="install-h"><div class="install-t"><b>&gt;_</b><span lang="zh">安装脚本</span><span lang="en">Script</span></div></div>
+          <div class="cmd"><code><span>curl -fsSL</span> <span>https://shorin.xyz/litemiyusetup</span> <span>| sh</span></code><button class="copybtn">copy</button></div>
+        </div>
+        <div class="get">
+          <a class="btn solid" href="https://github.com/miyu-agent/litemiyu/releases/latest"><span lang="zh">下载</span><span lang="en">Download</span> ↓</a>
+          <a class="more" href="https://github.com/miyu-agent/litemiyu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub ↗</a>
+        </div>
+      </article>
+      <article class="pcard">
+        <h3 class="pname">LiteMiyu Android</h3>
+        <p><span lang="zh">在手机上安装 LiteMiyu 的核心，通过美观的图形界面使用。</span><span lang="en">Install the LiteMiyu core on your phone and use it through a polished graphical interface.</span></p>
+        <p class="pnote"><span lang="zh">需要 Android 7.0 及以上、64 位（arm64）的手机。</span><span lang="en">Requires Android 7.0 or later on a 64-bit (arm64) phone.</span></p>
+        <div class="get">
+          <a class="btn solid" href="https://github.com/miyu-agent/litemiyu-android/releases/latest"><span lang="zh">下载</span><span lang="en">Download</span> ↓</a>
+          <a class="more" href="https://github.com/miyu-agent/litemiyu-android"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="github"/></svg>GitHub ↗</a>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -1102,13 +1156,16 @@ $$('.cli').forEach(b => b.addEventListener('click', async () => {
   setTimeout(() => { cp.textContent = 'copy'; }, 1600);
 }));
 
-/* ---------- LiteMiyu install tabs ---------- */
+/* ---------- install boxes: the LiteMiyu tabs, and the one-line boxes in the download section ---------- */
 const LITE = { script: 'curl -fsSL https://shorin.xyz/litemiyusetup | sh', aur: 'paru -S litemiyu-bin', brew: 'brew install miyu-agent/tap/litemiyu' };
 $$('.tabs[data-cmds="lite"]').forEach(tabs => {
-  const box = tabs.closest('.install'), code = box.querySelector('code'), btns = [...tabs.querySelectorAll('button')];
+  const code = tabs.closest('.install').querySelector('code'), btns = [...tabs.querySelectorAll('button')];
   const pick = k => { btns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k))); code.textContent = LITE[k]; code.scrollLeft = 0; };
   btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
   pick('script');
+});
+$$('#next .install').forEach(box => {
+  const code = box.querySelector('code');
   box.querySelector('.copybtn').addEventListener('click', async e => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'copied'; }
@@ -1117,25 +1174,27 @@ $$('.tabs[data-cmds="lite"]').forEach(tabs => {
   });
 });
 
-/* ---------- 01 lightweight: resources while working (benchmark "light use": the same 30-minute real session replayed, fake model, mean of 2 runs) ---------- */
+/* ---------- 01 lightweight: resources while working (benchmark "light use": the same 30-minute real session replayed, fake model;
+   LiteMiyu's docs/zh/guide/benchmark.md — LiteMiyu, Miyu and NullClaw measured 12-10, the rest 12-02) ---------- */
 const RUNS = [
-  { n: 'LiteMiyu', cpu: 15.0, mem: 4.7, me: 1 },
-  { n: 'Miyu', cpu: 24.6, mem: 24.2, me: 1 },
-  { n: 'pi', cpu: 41.3, mem: 140.1 },
-  { n: 'jcode', cpu: 42.7, mem: 97.0 },
-  { n: 'Claude Code', cpu: 40.3, mem: 294.9 },
-  { n: 'Kimi Code', cpu: 52.6, mem: 372.4 },
-  { n: 'opencode', cpu: 70.3, mem: 461.4 },
-  { n: 'codex', cpu: 118.4, mem: 487.3 },
-  { n: 'hermes agent', cpu: 102.2, mem: 488.8 },
-  { n: 'qwen-code', cpu: 129.2, mem: 643.4 },
-  { n: 'dsh', cpu: 172.1, mem: 966.0 },
-  { n: 'cline', cpu: 197.5, mem: 611.3 },
-  { n: 'ZCode', cpu: 277.8, mem: 2314.5 },
+  { n: 'LiteMiyu', cpu: 0.052, mem: 2.2, me: 1 },
+  { n: 'NullClaw', cpu: 0.019, mem: 12.1 },
+  { n: 'Miyu', cpu: 0.086, mem: 20.1, me: 1 },
+  { n: 'jcode', cpu: 0.148, mem: 97.0 },
+  { n: 'pi', cpu: 0.144, mem: 140.1 },
+  { n: 'Claude Code', cpu: 0.140, mem: 294.9 },
+  { n: 'Kimi Code', cpu: 0.183, mem: 372.4 },
+  { n: 'opencode', cpu: 0.244, mem: 461.4 },
+  { n: 'codex', cpu: 0.411, mem: 487.3 },
+  { n: 'hermes agent', cpu: 0.355, mem: 488.8 },
+  { n: 'cline', cpu: 0.686, mem: 611.3 },
+  { n: 'qwen-code', cpu: 0.449, mem: 643.4 },
+  { n: 'dsh', cpu: 0.598, mem: 966.0 },
+  { n: 'ZCode', cpu: 0.965, mem: 2314.5 },
 ];
 const METRICS = {
-  mem: { max: 2400, ticks: [0, 500, 1000, 1500, 2000], unit: ' MiB', note: { zh: 'MiB · 干活半小时里内存（PSS）的中位数', en: 'MiB · median memory (PSS) over 30 minutes of work' } },
-  cpu: { max: 290, ticks: [0, 50, 100, 150, 200, 250], unit: ' s', note: { zh: '秒 · 干活半小时用掉的 CPU 时间', en: 'seconds · CPU time used over 30 minutes of work' } },
+  mem: { max: 2400, ticks: [0, 500, 1000, 1500, 2000], dp: 1, unit: ' MiB', note: { zh: 'MiB · 干活半小时里内存（PSS）的中位数', en: 'MiB · median memory (PSS) over 30 minutes of work' } },
+  cpu: { max: 1, ticks: [0, .2, .4, .6, .8], dp: 3, unit: '%', note: { zh: '% · 干活半小时里 CPU 占整机的比例', en: '% · CPU as a share of the whole machine over 30 minutes of work' } },
 };
 let metric = 'mem', chartShown = reduce;
 const bars = $('#bars');
@@ -1144,7 +1203,7 @@ const barSpan = () => { const t = bars.querySelector('.track'); return Math.max(
 function renderChart(){
   const m = METRICS[metric];
   $('#unit').textContent = L(m.note);
-  bars.innerHTML = [...RUNS].sort((a, b) => a[metric] - b[metric]).map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric].toFixed(1)}${m.unit}</span></span></div>`).join('');
+  bars.innerHTML = [...RUNS].sort((a, b) => a[metric] - b[metric]).map((r, i) => `<div class="bar-row${r.me ? ' me' : ''}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="bar" data-f="${r[metric] / m.max}" style="--d:${(i * .06).toFixed(2)}s"></span><span class="val">${r[metric].toFixed(m.dp)}${m.unit}</span></span></div>`).join('');
   const s = barSpan();
   // thin the ticks out on narrow screens so the labels never touch
   const step = m.ticks[1] / m.max * s < 36 ? 2 : 1;
